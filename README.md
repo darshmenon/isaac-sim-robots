@@ -7,12 +7,20 @@ Robot simulations in NVIDIA Isaac Sim 4.5 and Isaac Lab 2.1, run headless on one
 | Robot | What | Result |
 |---|---|---|
 | UR10 arm | Suction pick and place of a cube (`scripts/ur10_pick_place.py`) | Cube lands within 1 mm of the target |
+| UR10 arm | Picks four coloured cubes one after another into their own slots (`scripts/ur10_pick_by_color.py`) | All four land with 0.000 m error |
 | ANYmal-D quadruped | Flat-ground velocity tracking, PPO, 2048 envs, 250 iterations (about 6 minutes) | Mean reward -0.73 to 11.74 |
+| Unitree Go2 quadruped | Flat ground, PPO, 2048 envs, 300 iterations (about 4 minutes) | Mean reward -0.54 to 29.0 |
+| Boston Dynamics Spot | Flat ground, PPO, 2048 envs, 300 iterations (about 14 minutes) | Mean reward to 217.6 |
+| Unitree H1 humanoid | Flat ground, PPO, 2048 envs, 400 iterations (about 20 minutes) | Mean reward -0.18 to 29.4 |
 
 ![UR10 pick and place](docs/ur10_pick_place.gif)
+![UR10 colour pick](docs/ur10_pick_by_color.gif)
 ![ANYmal-D walking](docs/anymal_d_walk.gif)
+![Go2 walking](docs/go2_flat_walk.gif)
+![Spot walking](docs/spot_flat_walk.gif)
+![H1 walking](docs/h1_flat_walk.gif)
 
-More recordings (Go2 rough terrain, Spot, H1 and Cassie, UR10 reach, Franka lift and drawer, Shadow hand, UR10 colour pick, Unitree G1) are queued and will be added here with their numbers.
+Still to record: Go2 rough terrain, Cassie, UR10 reach, Franka lift and drawer, Shadow hand, Unitree G1 (the first G1 run was stopped too early; it needs about 1500 iterations).
 
 ## Setup that worked
 ```bash
@@ -32,6 +40,7 @@ git clone --branch v2.1.0 https://github.com/isaac-sim/IsaacLab.git && ./IsaacLa
 
 ## Scripts
 - `scripts/ur10_pick_place.py`: UR10 + Isaac's `PickPlaceController`, records MP4 and GIF.
+- `scripts/ur10_pick_by_color.py`: UR10 picks four coloured cubes in turn, records MP4 and GIF.
 - `scripts/train_play_record.sh`: train any Isaac Lab rsl_rl task, play it back, write MP4 and GIF.
 
 ## Roadmap
