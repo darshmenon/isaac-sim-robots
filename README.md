@@ -1,56 +1,44 @@
+<div align="center">
+
 # isaac-sim-robots
 
-Quick, honest Isaac Sim 4.5 / Isaac Lab 2.1 experiments run headless on one laptop (RTX 3500 Ada 12 GB, 15 GB RAM, pip install, Python 3.10). Each script or task writes an MP4 and a GIF.
+### Isaac Sim 4.5 · Isaac Lab 2.1 · UR10 arm · legged robots · headless on one laptop
 
-**What this is:** a working setup, the fixes it took to get there, and short demos. **What this is not:** a benchmark, a tuned result, or anything tested on hardware. Everything is simulation, one seed, a few minutes of training.
+![Isaac Sim](https://img.shields.io/badge/Isaac%20Sim-4.5.0-76b900?logo=nvidia)
+![Isaac Lab](https://img.shields.io/badge/Isaac%20Lab-2.1.0-76b900?logo=nvidia)
+![Python](https://img.shields.io/badge/Python-3.10-blue?logo=python)
+![Status](https://img.shields.io/badge/status-quick%20demos%2C%20not%20a%20benchmark-orange)
 
-## Results
+</div>
 
-Two kinds of demos, and they are not the same thing:
+---
 
-**Scripted arm demos (no learning).** These use Isaac's built-in `PickPlaceController` and a suction gripper. The controller does the work; nothing is trained.
+**A working Isaac Sim / Isaac Lab setup that runs headless on a laptop (RTX 3500 Ada 12 GB, 15 GB RAM, pip install), the fixes it took to get there, and short recorded demos.** Everything is simulation, one seed, minutes of training. It is not a benchmark, not tuned, and nothing was tested on hardware.
 
-| Robot | What | Result (one run, fixed cube positions, no randomisation) |
-|---|---|---|
-| UR10 | Suction pick and place of one cube (`scripts/ur10_pick_place.py`) | Cube ends within 1 mm of the target |
-| UR10 | Four coloured cubes, one after another, each to its own slot (`scripts/ur10_pick_by_color.py`) | All four placed, 0.000 m error at the end of each pick |
+| UR10 pick and place | UR10 colour pick | ANYmal-D walking |
+|:-:|:-:|:-:|
+| <img src="docs/ur10_pick_place.gif" width="280"> | <img src="docs/ur10_pick_by_color.gif" width="280"> | <img src="docs/anymal_d_walk.gif" width="280"> |
+| scripted controller | scripted controller | trained, PPO |
 
-**Trained walking policies (PPO, Isaac Lab's stock `Isaac-Velocity-Flat-*` tasks, rsl_rl, 2048 envs, flat ground, seed 1).** The numbers are the last training iteration, read from the logs.
+| Go2 walking | Spot walking | H1 walking |
+|:-:|:-:|:-:|
+| <img src="docs/go2_flat_walk.gif" width="280"> | <img src="docs/spot_flat_walk.gif" width="280"> | <img src="docs/h1_flat_walk.gif" width="280"> |
+| trained, PPO | trained, PPO (weakest) | trained, PPO |
 
-| Robot | Iterations (wall time) | Mean reward | Velocity error xy (m/s) | Yaw error (rad/s) | Falls at the end (`base_contact` rate) |
-|---|---|---|---|---|---|
-| ANYmal-D | 250 (6 min 40 s) | 11.7 | 0.53 | 0.32 | still falling (0.375) |
-| Unitree Go2 | 300 (4 min) | 29.0 | 0.28 | 0.45 | none |
-| Unitree H1 | 400 (19 min) | 29.4 | 0.20 | 0.47 | none |
-| Spot | 300 (14 min) | 217.6 | **1.79** | 0.26 | not logged for this task |
+**Start here**
+- [1. Install](#1-install)
+- [2. Run a demo](#2-run-a-demo)
+- [3. Results, read honestly](#3-results-read-honestly)
+- [4. Problems met and fixes](#4-problems-met-and-fixes)
+- [5. Not done yet](#5-not-done-yet)
+- [6. Related repos](#6-related-repos)
 
-How to read this without fooling yourself:
-- **Rewards cannot be compared between robots.** Each task has its own reward terms and scales. Spot's 217 does not mean it walks better than Go2's 29.
-- **Spot is the weakest result here.** A velocity error of 1.79 m/s means it does not follow the commanded speed well. It stays up (episodes run to the time limit), but I would not call it walking well. It needs more iterations or tuning.
-- **ANYmal-D was stopped early.** At 250 iterations it still falls in about a third of episodes. Go2 and H1 survive the full 20 s episodes, but their yaw tracking (about 0.45 rad/s) is poor.
-- **No evaluation was run.** These are training-log statistics from the last iteration, not a held-out test. One seed each, no confidence intervals, no comparison to a baseline.
-- **Flat ground only.** No slopes, stairs, pushes or noise beyond the task defaults, and nothing is transferred to a real robot.
+---
 
-![UR10 pick and place](docs/ur10_pick_place.gif)
-![UR10 colour pick](docs/ur10_pick_by_color.gif)
-![ANYmal-D walking](docs/anymal_d_walk.gif)
-![Go2 walking](docs/go2_flat_walk.gif)
-![Spot walking](docs/spot_flat_walk.gif)
-![H1 walking](docs/h1_flat_walk.gif)
+## 1. Install
 
-Known problems with the recordings themselves:
-- The legged GIFs show 16 robots at once from a distance, with command arrows on top. They are hard to judge by eye.
-- The Spot GIF has a low camera and the robots are tiny at the horizon. It is the worst of the set and should be re-recorded.
-- The colour pick GIF is zoomed in on the arm; the four cubes are not all in frame at once.
+Works on Ubuntu 22.04 with an NVIDIA GPU and a recent driver.
 
-## Not done yet
-- Cassie, UR10 reach, Franka lift cube, Franka open drawer, Shadow hand, Go2 on rough terrain: queued, not recorded.
-- Unitree G1: a first run was stopped after 93 of 600 iterations while it was still improving. A full 1500-iteration run is queued. G1 is slow to learn, so expect it to need that.
-- OP3 in Isaac: not possible on this install (the OP3 repo needs Isaac Sim 5.x / Isaac Lab 2.3).
-- Link to ROS 2 (UR3 MoveIt pick and place, quadruped Nav2) through Isaac's ROS 2 bridge: the bridge extension is installed, but nothing has been connected or tested.
-- No licence file yet.
-
-## Setup that worked
 ```bash
 python3 -m venv env && . env/bin/activate
 pip install "isaacsim[all,extscache]==4.5.0" --extra-index-url https://pypi.nvidia.com
@@ -59,14 +47,82 @@ pip install "setuptools<70" wheel toml "numpy==1.26.4"; pip install --no-build-i
 git clone --branch v2.1.0 https://github.com/isaac-sim/IsaacLab.git && ./IsaacLab/isaaclab.sh --install rsl_rl
 ```
 
-## Problems met and fixes (all hit on this machine)
-- **Startup hangs forever** after "app ready": use `SimulationApp({"headless": True, "create_new_stage": False})`. The default waits for a viewport frame that never comes.
-- **Isaac Lab core package fails to build**: `flatdict` needs `pkg_resources` (old setuptools, `--no-build-isolation`) and the core package needs `toml`. Also keep numpy below 2.
-- **The newest torch does not match Isaac Lab 2.1**: use torch 2.5.1 (cu118).
-- **UR10 suction never grips**: `end_effector_offset` is the height of the cup above the cube centre. 0.20 m leaves the cup 0.2 m up; 0.025 m works.
-- **Memory**: one Isaac job needs about 7 GB RAM and the first camera run compiles shaders for several minutes. Run jobs one at a time as capped services: `systemd-run --user -p MemoryMax=6500M ...`.
+One Isaac job needs about 7 GB of RAM, and the first camera run compiles shaders for several minutes. Run jobs one at a time, capped:
+`systemd-run --user -p MemoryMax=6500M -p RuntimeMaxSec=3600 <command>`
 
-## Scripts
-- `scripts/ur10_pick_place.py`: UR10 + Isaac's `PickPlaceController`, records MP4 and GIF.
-- `scripts/ur10_pick_by_color.py`: UR10 picks four coloured cubes in turn, records MP4 and GIF.
-- `scripts/train_play_record.sh`: train any Isaac Lab rsl_rl task, play it back, write MP4 and GIF.
+## 2. Run a demo
+
+| Demo | Command | Output |
+|---|---|---|
+| UR10 pick and place | `python scripts/ur10_pick_place.py --out out` | MP4 and GIF in `out/` |
+| UR10 colour pick | `python scripts/ur10_pick_by_color.py --out out` | MP4 and GIF in `out/` |
+| Any Isaac Lab walking task | from the `IsaacLab/` clone: `scripts/train_play_record.sh NAME TRAIN_TASK PLAY_TASK 2048 300` | MP4 and GIF in `~/isaac_demos/` |
+
+Walking example (about 4 minutes on this laptop):
+```bash
+scripts/train_play_record.sh go2_flat Isaac-Velocity-Flat-Unitree-Go2-v0 Isaac-Velocity-Flat-Unitree-Go2-Play-v0 2048 300
+```
+
+## 3. Results, read honestly
+
+**Scripted arm demos: no learning.** They use Isaac's built-in `PickPlaceController` and a suction gripper. The controller does the work.
+
+| Robot | What | Result (one run, fixed cube positions, no randomisation) |
+|---|---|---|
+| UR10 | Suction pick and place of one cube (`scripts/ur10_pick_place.py`) | Cube ends within 1 mm of the target |
+| UR10 | Four coloured cubes, one after another, each to its own slot (`scripts/ur10_pick_by_color.py`) | All four placed, 0.000 m error at the end of each pick |
+
+**Trained walking policies.** PPO, Isaac Lab's stock `Isaac-Velocity-Flat-*` tasks, rsl_rl, 2048 envs, flat ground, seed 1. Numbers are the last training iteration, read from the logs.
+
+| Robot | Iterations (wall time) | Mean reward | Velocity error xy (m/s) | Yaw error (rad/s) | Falls at the end (`base_contact` rate) |
+|---|---|---|---|---|---|
+| ANYmal-D | 250 (6 min 40 s) | 11.7 | 0.53 | 0.32 | still falling (0.375) |
+| Unitree Go2 | 300 (4 min) | 29.0 | 0.28 | 0.45 | none |
+| Unitree H1 | 400 (19 min) | 29.4 | 0.20 | 0.47 | none |
+| Spot | 300 (14 min) | 217.6 | **1.79** | 0.26 | not logged for this task |
+
+How to read it without fooling yourself:
+- **Rewards cannot be compared between robots.** Each task has its own reward terms and scales. Spot's 217 does not mean it walks better than Go2's 29.
+- **Spot is the weakest result.** A velocity error of 1.79 m/s means it follows the commanded speed badly. It stays up (episodes run to the time limit), but I would not call it walking well. It needs more iterations or tuning.
+- **ANYmal-D was stopped early.** At 250 iterations it still falls in about a third of episodes. Go2 and H1 survive full 20 s episodes, but their yaw tracking (about 0.45 rad/s) is poor.
+- **No evaluation was run.** These are training-log statistics, not a held-out test. One seed each, no confidence intervals, no baseline.
+- **Flat ground only.** No slopes, stairs or pushes beyond the task defaults, and nothing is transferred to a real robot.
+
+**Problems with the recordings themselves**
+- The legged GIFs show 16 robots at once from a distance, with command arrows on top. They are hard to judge by eye.
+- The Spot GIF has a low camera and tiny robots at the horizon. It is the worst of the set and should be re-recorded.
+- The colour pick GIF is zoomed in on the arm; the four cubes are not all in frame together.
+
+## 4. Problems met and fixes
+
+All of these were hit on this machine.
+
+| Problem | Fix |
+|---|---|
+| **Startup hangs forever** after "app ready" | `SimulationApp({"headless": True, "create_new_stage": False})`. The default waits for a viewport frame that never comes. |
+| **Isaac Lab core package fails to build** | `flatdict` needs `pkg_resources`: old setuptools and `--no-build-isolation`. The core package also needs `toml`. Keep numpy below 2. |
+| **Newest torch does not match Isaac Lab 2.1** | Use torch 2.5.1 (cu118). |
+| **UR10 suction never grips** | `end_effector_offset` is the height of the cup above the cube centre. 0.20 m leaves the cup 0.2 m up; 0.025 m works. |
+| **Two jobs at once run out of memory** | One job needs about 7 GB. Run one at a time as capped services. |
+
+## 5. Not done yet
+
+- **Queued, not recorded:** Cassie, UR10 reach, Franka lift cube, Franka open drawer, Shadow hand, Go2 on rough terrain.
+- **Unitree G1:** a first run was stopped after 93 of 600 iterations while it was still improving. A full 1500-iteration run is queued; G1 is slow to learn.
+- **OP3 in Isaac:** not possible on this install. The [OP3 repo](https://github.com/darshmenon/op3-bipedal-rl) needs Isaac Sim 5.x / Isaac Lab 2.3.
+- **ROS 2 link** (UR3 MoveIt pick and place, quadruped Nav2) through Isaac's ROS 2 bridge: the extension is installed, but nothing is connected or tested.
+- **No licence file yet.**
+
+## 6. Related repos
+
+| Repo | What it has |
+|---|---|
+| [isaacsim-ur-rl](https://github.com/darshmenon/isaacsim-ur-rl) | UR10 reach with SAC, impedance and force-aware control in Isaac Sim |
+| [isaacsim-quadruped-terrain](https://github.com/darshmenon/isaacsim-quadruped-terrain) | ANYmal quadruped PPO across terrains in Isaac Sim |
+| [rl-bipedal-walking](https://github.com/darshmenon/rl-bipedal-walking) | Unitree H1 walking: MuJoCo, Gazebo and an Isaac Lab clip |
+| [op3-bipedal-rl](https://github.com/darshmenon/op3-bipedal-rl) | ROBOTIS OP3 biped: MuJoCo, plus an Isaac Lab track |
+| [UR3_ROS2_PICK_AND_PLACE](https://github.com/darshmenon/UR3_ROS2_PICK_AND_PLACE) | UR3 pick and place with MoveIt 2 (the ROS 2 side of the arm demo) |
+| [rosnav](https://github.com/darshmenon/rosnav) | Nav2, SLAM and multi-robot navigation (the ROS 2 side of the quadruped and mobile robot ideas) |
+| [quadruped-robotics-stack](https://github.com/darshmenon/quadruped-robotics-stack) | Unitree Go2 stack: PPO in MuJoCo and Gazebo |
+
+Scripts: `scripts/ur10_pick_place.py`, `scripts/ur10_pick_by_color.py`, `scripts/train_play_record.sh`.
