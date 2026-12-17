@@ -25,10 +25,10 @@
 | <img src="docs/go2_flat_walk.gif" width="280"> | <img src="docs/spot_flat_walk.gif" width="280"> | <img src="docs/h1_flat_walk.gif" width="280"> |
 | trained, PPO | trained, PPO (weakest) | trained, PPO |
 
-| G1 walking | Cassie walking (undertrained) | Go2 rough terrain |
+| G1 walking | Cassie walking | Go2 rough terrain |
 |:-:|:-:|:-:|
 | <img src="docs/g1_flat_walk.gif" width="280"> | <img src="docs/cassie_flat_walk.gif" width="280"> | <img src="docs/go2_rough_walk.gif" width="280"> |
-| trained, PPO, 1500 it | stopped at 248 of 400 it | trained 400 it, one robot, spawns on easy ground |
+| trained, PPO, 1500 it | trained, PPO, 400 it | trained 400 it, one robot, spawns on easy ground |
 
 | UR10 reach | Franka lift cube | Franka open drawer | Shadow hand repose |
 |:-:|:-:|:-:|:-:|
@@ -91,7 +91,7 @@ scripts/train_play_record.sh go2_flat Isaac-Velocity-Flat-Unitree-Go2-v0 Isaac-V
 | Unitree H1 | 400 (19 min) | 29.4 | 0.20 | 0.47 | none |
 | Spot | 500 (resumed from 150 after a reboot) | 229.8 | **1.28** | 0.21 | not logged; mean episode 886 of 1000 steps, so some falls |
 | Unitree G1 | 1500 (54 min) | 25.9 | 0.26 | 0.53 | none (full 1000-step episodes) |
-| Cassie | 248 of 400 (25 min cap) | about 10.9 | not read | not read | not read |
+| Cassie | 400 (16 min) | 27.0 | 0.35 | **1.04** | 12.5% of episodes (mean episode 918 of 1000 steps) |
 
 How to read it without fooling yourself:
 - **Rewards cannot be compared between robots.** Each task has its own reward terms and scales. Spot's 230 does not mean it walks better than Go2's 29.
@@ -101,7 +101,7 @@ How to read it without fooling yourself:
 - **Flat ground only.** No slopes, stairs or pushes beyond the task defaults, and nothing is transferred to a real robot.
 
 **Problems with the recordings themselves**
-- The ANYmal-D, Go2 flat, H1, G1 and Cassie GIFs show 16 robots at once from a distance, with command arrows on top. They are hard to judge by eye.
+- The ANYmal-D, Go2 flat, H1 and G1 GIFs show 16 robots at once from a distance, with command arrows on top. They are hard to judge by eye.
 - The Spot GIF was re-recorded close up with one robot in frame.
 - The colour pick GIF is zoomed in on the arm; the four cubes are not all in frame together.
 
@@ -119,7 +119,7 @@ All of these were hit on this machine.
 
 ## 5. Not done yet
 
-- **Cassie is undertrained.** It hit the 25-minute time cap (the GPU and CPU were shared, so iterations ran at about 6 s instead of 3 s) and was recorded from the iteration-200 checkpoint.
+- **Cassie:** the first run hit the 25-minute cap at iteration 248 and was recorded from iteration 200. It was re-run for the full 400 iterations once the GPU was free. Forward speed tracking is fair (0.35 m/s) but yaw tracking is poor (1.04 rad/s) and about one episode in eight ends in a fall.
 - **Go2 on rough terrain:** the first run was cut short, then a GPU fault (NVIDIA Xid, reboot needed) killed the next attempt. The clip is from a third run that completed 400 iterations (mean reward 9.8, velocity error xy 1.33 m/s which is poor, average terrain level only 0.27, 1024 environments). The recorded robot starts on easy ground, so the clip does not show it crossing rough terrain, and it looks crouched.
 - **Arm tasks (UR10 reach, Franka lift, Franka drawer, Shadow hand):** short stock-task runs, recorded but not evaluated. No success rates were measured.
 - **G1:** the full run finished and it stays up, but yaw tracking is poor (0.53 rad/s) and the reward is not comparable to other robots.
