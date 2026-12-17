@@ -84,14 +84,14 @@ scripts/train_play_record.sh go2_flat Isaac-Velocity-Flat-Unitree-Go2-v0 Isaac-V
 
 **Trained walking policies.** PPO, Isaac Lab's stock `Isaac-Velocity-Flat-*` tasks, rsl_rl, 2048 envs, flat ground, seed 1. Numbers are the last training iteration, read from the logs.
 
-| Robot | Iterations (wall time) | Mean reward | Velocity error xy (m/s) | Yaw error (rad/s) | Falls at the end (`base_contact` rate) |
+| Robot | Iterations (wall time) | Mean reward | Velocity error xy (m/s) | Yaw error (rad/s) | Falls at the end (`base_contact` terminations per reset step; a log value, not a fall rate) |
 |---|---|---|---|---|---|
-| ANYmal-D | 250 (6 min 40 s) | 11.7 | 0.53 | 0.32 | still falling (0.375) |
+| ANYmal-D | 250 (6 min 40 s) | 11.7 | 0.53 | 0.32 | 0.375, the highest of all runs |
 | Unitree Go2 | 300 (4 min) | 29.0 | 0.28 | 0.45 | none |
 | Unitree H1 | 400 (19 min) | 29.4 | 0.20 | 0.47 | none |
 | Spot | 500 (resumed from 150 after a reboot) | 229.8 | **1.28** | 0.21 | not logged; mean episode 886 of 1000 steps, so some falls |
 | Unitree G1 | 1500 (54 min) | 25.9 | 0.26 | 0.53 | none (full 1000-step episodes) |
-| Cassie | 400 (16 min) | 27.0 | 0.35 | **1.04** | 12.5% of episodes (mean episode 918 of 1000 steps) |
+| Cassie | 400 (16 min) | 27.0 | 0.35 | **1.04** | 0.125 (mean episode 918 of 1000 steps, so some episodes end early) |
 | Go2 rough terrain (1024 envs) | 400 | 9.8 | **1.33** | 0.55 | none at the end; average terrain level only 0.27 |
 
 <p align="center"><img src="docs/tracking_errors.png" alt="Command tracking errors per robot" width="640"></p>
@@ -99,7 +99,7 @@ scripts/train_play_record.sh go2_flat Isaac-Velocity-Flat-Unitree-Go2-v0 Isaac-V
 How to read it without fooling yourself:
 - **Rewards cannot be compared between robots.** Each task has its own reward terms and scales. Spot's 230 does not mean it walks better than Go2's 29.
 - **Spot is still the weakest result.** The second run (500 iterations, up from 300) cut the velocity error from 1.79 to 1.28 m/s, which is still poor, and episodes now end early on average (886 of 1000 steps). It needs more iterations or tuning.
-- **ANYmal-D was stopped early.** At 250 iterations it still falls in about a third of episodes. Go2 and H1 survive full 20 s episodes, but their yaw tracking (about 0.45 rad/s) is poor.
+- **ANYmal-D was stopped early.** At 250 iterations it had the most `base_contact` terminations of all runs (0.375 per reset step; a log count, not a per-episode fall rate). Go2 and H1 logged none, but their yaw tracking (about 0.45 rad/s) is poor.
 - **No evaluation was run.** These are training-log statistics, not a held-out test. One seed each, no confidence intervals, no baseline.
 - **Flat ground only.** No slopes, stairs or pushes beyond the task defaults, and nothing is transferred to a real robot.
 
@@ -122,7 +122,7 @@ All of these were hit on this machine.
 
 ## 5. Not done yet
 
-- **Cassie:** the first run hit the 25-minute cap at iteration 248 and was recorded from iteration 200. It was re-run for the full 400 iterations once the GPU was free. Forward speed tracking is fair (0.35 m/s) but yaw tracking is poor (1.04 rad/s) and about one episode in eight ends in a fall.
+- **Cassie:** the first run hit the 25-minute cap at iteration 248 and was recorded from iteration 200. It was re-run for the full 400 iterations once the GPU was free. Forward speed tracking is fair (0.35 m/s) but yaw tracking is poor (1.04 rad/s) and some episodes end early (mean episode 918 of 1000 steps).
 - **Go2 on rough terrain:** the first run was cut short and a GPU fault (NVIDIA Xid, reboot needed) killed the next attempt, so this is the third run. It completed 400 iterations: mean reward 9.8, velocity error xy 1.33 m/s (poor), average terrain level only 0.27, 1024 environments. The clip follows one of 8 robots on random rough ground. It stands and moves, but tracking is weak, and other robots in the same run sprawled flat or stayed on stairs, so this is the best of four I looked at, not typical.
 - **Arm tasks (UR10 reach, Franka lift, Franka drawer, Shadow hand):** short stock-task runs, recorded but not evaluated. No success rates were measured.
 - **G1:** the full run finished and it stays up, but yaw tracking is poor (0.53 rad/s) and the reward is not comparable to other robots.
