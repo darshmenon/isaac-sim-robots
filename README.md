@@ -25,10 +25,10 @@
 | <img src="docs/go2_flat_walk.gif" width="280"> | <img src="docs/spot_flat_walk.gif" width="280"> | <img src="docs/h1_flat_walk.gif" width="280"> |
 | trained, PPO | trained, PPO (weakest) | trained, PPO |
 
-| G1 walking | Cassie walking (undertrained) | Go2 rough terrain (undertrained) |
+| G1 walking | Cassie walking (undertrained) | Go2 rough terrain |
 |:-:|:-:|:-:|
 | <img src="docs/g1_flat_walk.gif" width="280"> | <img src="docs/cassie_flat_walk.gif" width="280"> | <img src="docs/go2_rough_walk.gif" width="280"> |
-| trained, PPO, 1500 it | stopped at 248 of 400 it | stopped by time cap |
+| trained, PPO, 1500 it | stopped at 248 of 400 it | trained 400 it, one robot, spawns on easy ground |
 
 | UR10 reach | Franka lift cube | Franka open drawer | Shadow hand repose |
 |:-:|:-:|:-:|:-:|
@@ -119,7 +119,8 @@ All of these were hit on this machine.
 
 ## 5. Not done yet
 
-- **Cassie and Go2 on rough terrain are undertrained.** Both hit the 25-minute time cap (the GPU and CPU were shared, so iterations ran at about 6 s instead of 3 s). Cassie was recorded from the iteration-200 checkpoint; Go2 rough from its last checkpoint. Their training logs were deleted after recording, so no final numbers are quoted for Go2 rough.
+- **Cassie is undertrained.** It hit the 25-minute time cap (the GPU and CPU were shared, so iterations ran at about 6 s instead of 3 s) and was recorded from the iteration-200 checkpoint.
+- **Go2 on rough terrain:** the first run was cut short, then a GPU fault (NVIDIA Xid, reboot needed) killed the next attempt. The clip is from a third run that completed 400 iterations (mean reward 9.8, velocity error xy 1.33 m/s which is poor, average terrain level only 0.27, 1024 environments). The recorded robot starts on easy ground, so the clip does not show it crossing rough terrain, and it looks crouched.
 - **Arm tasks (UR10 reach, Franka lift, Franka drawer, Shadow hand):** short stock-task runs, recorded but not evaluated. No success rates were measured.
 - **G1:** the full run finished and it stays up, but yaw tracking is poor (0.53 rad/s) and the reward is not comparable to other robots.
 - **OP3 in Isaac:** not possible on this install. The [OP3 repo](https://github.com/darshmenon/op3-bipedal-rl) needs Isaac Sim 5.x / Isaac Lab 2.3.
