@@ -92,6 +92,9 @@ scripts/train_play_record.sh go2_flat Isaac-Velocity-Flat-Unitree-Go2-v0 Isaac-V
 | Spot | 500 (resumed from 150 after a reboot) | 229.8 | **1.28** | 0.21 | not logged; mean episode 886 of 1000 steps, so some falls |
 | Unitree G1 | 1500 (54 min) | 25.9 | 0.26 | 0.53 | none (full 1000-step episodes) |
 | Cassie | 400 (16 min) | 27.0 | 0.35 | **1.04** | 12.5% of episodes (mean episode 918 of 1000 steps) |
+| Go2 rough terrain (1024 envs) | 400 | 9.8 | **1.33** | 0.55 | none at the end; average terrain level only 0.27 |
+
+<p align="center"><img src="docs/tracking_errors.png" alt="Command tracking errors per robot" width="640"></p>
 
 How to read it without fooling yourself:
 - **Rewards cannot be compared between robots.** Each task has its own reward terms and scales. Spot's 230 does not mean it walks better than Go2's 29.
