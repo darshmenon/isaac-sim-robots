@@ -25,6 +25,16 @@
 | <img src="docs/go2_flat_walk.gif" width="280"> | <img src="docs/spot_flat_walk.gif" width="280"> | <img src="docs/h1_flat_walk.gif" width="280"> |
 | trained, PPO | trained, PPO (weakest) | trained, PPO |
 
+| G1 walking | Cassie walking (undertrained) | Go2 rough terrain (undertrained) |
+|:-:|:-:|:-:|
+| <img src="docs/g1_flat_walk.gif" width="280"> | <img src="docs/cassie_flat_walk.gif" width="280"> | <img src="docs/go2_rough_walk.gif" width="280"> |
+| trained, PPO, 1500 it | stopped at 248 of 400 it | stopped by time cap |
+
+| UR10 reach | Franka lift cube | Franka open drawer | Shadow hand repose |
+|:-:|:-:|:-:|:-:|
+| <img src="docs/ur10_reach.gif" width="210"> | <img src="docs/franka_lift_cube.gif" width="210"> | <img src="docs/franka_open_drawer.gif" width="210"> | <img src="docs/shadow_hand_repose.gif" width="210"> |
+| trained, PPO, 200 it | trained, PPO | trained, PPO | trained, PPO |
+
 **Start here**
 - [1. Install](#1-install)
 - [2. Run a demo](#2-run-a-demo)
@@ -80,6 +90,8 @@ scripts/train_play_record.sh go2_flat Isaac-Velocity-Flat-Unitree-Go2-v0 Isaac-V
 | Unitree Go2 | 300 (4 min) | 29.0 | 0.28 | 0.45 | none |
 | Unitree H1 | 400 (19 min) | 29.4 | 0.20 | 0.47 | none |
 | Spot | 300 (14 min) | 217.6 | **1.79** | 0.26 | not logged for this task |
+| Unitree G1 | 1500 (54 min) | 25.9 | 0.26 | 0.53 | none (full 1000-step episodes) |
+| Cassie | 248 of 400 (25 min cap) | about 10.9 | not read | not read | not read |
 
 How to read it without fooling yourself:
 - **Rewards cannot be compared between robots.** Each task has its own reward terms and scales. Spot's 217 does not mean it walks better than Go2's 29.
@@ -107,8 +119,9 @@ All of these were hit on this machine.
 
 ## 5. Not done yet
 
-- **Queued, not recorded:** Cassie, UR10 reach, Franka lift cube, Franka open drawer, Shadow hand, Go2 on rough terrain.
-- **Unitree G1:** a first run was stopped after 93 of 600 iterations while it was still improving. A full 1500-iteration run is queued; G1 is slow to learn.
+- **Cassie and Go2 on rough terrain are undertrained.** Both hit the 25-minute time cap (the GPU and CPU were shared, so iterations ran at about 6 s instead of 3 s). Cassie was recorded from the iteration-200 checkpoint; Go2 rough from its last checkpoint. Their training logs were deleted after recording, so no final numbers are quoted for Go2 rough.
+- **Arm tasks (UR10 reach, Franka lift, Franka drawer, Shadow hand):** short stock-task runs, recorded but not evaluated. No success rates were measured.
+- **G1:** the full run finished and it stays up, but yaw tracking is poor (0.53 rad/s) and the reward is not comparable to other robots.
 - **OP3 in Isaac:** not possible on this install. The [OP3 repo](https://github.com/darshmenon/op3-bipedal-rl) needs Isaac Sim 5.x / Isaac Lab 2.3.
 - **ROS 2 link** (UR3 MoveIt pick and place, quadruped Nav2) through Isaac's ROS 2 bridge: the extension is installed, but nothing is connected or tested.
 - **No licence file yet.**
