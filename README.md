@@ -89,20 +89,20 @@ scripts/train_play_record.sh go2_flat Isaac-Velocity-Flat-Unitree-Go2-v0 Isaac-V
 | ANYmal-D | 250 (6 min 40 s) | 11.7 | 0.53 | 0.32 | still falling (0.375) |
 | Unitree Go2 | 300 (4 min) | 29.0 | 0.28 | 0.45 | none |
 | Unitree H1 | 400 (19 min) | 29.4 | 0.20 | 0.47 | none |
-| Spot | 300 (14 min) | 217.6 | **1.79** | 0.26 | not logged for this task |
+| Spot | 500 (resumed from 150 after a reboot) | 229.8 | **1.28** | 0.21 | not logged; mean episode 886 of 1000 steps, so some falls |
 | Unitree G1 | 1500 (54 min) | 25.9 | 0.26 | 0.53 | none (full 1000-step episodes) |
 | Cassie | 248 of 400 (25 min cap) | about 10.9 | not read | not read | not read |
 
 How to read it without fooling yourself:
-- **Rewards cannot be compared between robots.** Each task has its own reward terms and scales. Spot's 217 does not mean it walks better than Go2's 29.
-- **Spot is the weakest result.** A velocity error of 1.79 m/s means it follows the commanded speed badly. It stays up (episodes run to the time limit), but I would not call it walking well. It needs more iterations or tuning.
+- **Rewards cannot be compared between robots.** Each task has its own reward terms and scales. Spot's 230 does not mean it walks better than Go2's 29.
+- **Spot is still the weakest result.** The second run (500 iterations, up from 300) cut the velocity error from 1.79 to 1.28 m/s, which is still poor, and episodes now end early on average (886 of 1000 steps). It needs more iterations or tuning.
 - **ANYmal-D was stopped early.** At 250 iterations it still falls in about a third of episodes. Go2 and H1 survive full 20 s episodes, but their yaw tracking (about 0.45 rad/s) is poor.
 - **No evaluation was run.** These are training-log statistics, not a held-out test. One seed each, no confidence intervals, no baseline.
 - **Flat ground only.** No slopes, stairs or pushes beyond the task defaults, and nothing is transferred to a real robot.
 
 **Problems with the recordings themselves**
-- The legged GIFs show 16 robots at once from a distance, with command arrows on top. They are hard to judge by eye.
-- The Spot GIF has a low camera and tiny robots at the horizon. It is the worst of the set and should be re-recorded.
+- The ANYmal-D, Go2 flat, H1, G1 and Cassie GIFs show 16 robots at once from a distance, with command arrows on top. They are hard to judge by eye.
+- The Spot GIF was re-recorded close up with one robot in frame.
 - The colour pick GIF is zoomed in on the arm; the four cubes are not all in frame together.
 
 ## 4. Problems met and fixes
