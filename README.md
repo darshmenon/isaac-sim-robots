@@ -33,7 +33,7 @@
 | UR10 reach | Franka lift cube | Franka open drawer | Shadow hand repose |
 |:-:|:-:|:-:|:-:|
 | <img src="docs/ur10_reach.gif" width="210"> | <img src="docs/franka_lift_cube.gif" width="210"> | <img src="docs/franka_open_drawer.gif" width="210"> | <img src="docs/shadow_hand_repose.gif" width="210"> |
-| trained, PPO, 200 it | trained, PPO | trained, PPO | trained, PPO |
+| trained, PPO, 200 it | trained, PPO | trained, PPO | trained, PPO, 400 it |
 
 **Start here**
 - [1. Install](#1-install)
