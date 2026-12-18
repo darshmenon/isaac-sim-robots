@@ -96,6 +96,16 @@ scripts/train_play_record.sh go2_flat Isaac-Velocity-Flat-Unitree-Go2-v0 Isaac-V
 
 <p align="center"><img src="docs/tracking_errors.png" alt="Command tracking errors per robot" width="640"></p>
 
+**Arm policies, evaluated.** Isaac Lab stock tasks, rsl_rl PPO, 1024 training environments, one seed. Evaluation: the `Play` version of each task, 256 environments, 1500 steps (`scripts/eval_policy.py`), reading metrics only on steps where an episode ended.
+
+| Task | Training iterations | What the evaluation shows |
+|---|---|---|
+| UR10 reach (`Isaac-Reach-UR10-v0`) | 200 | End-effector position error **4.2 cm**, orientation error 0.17 rad. All 256 environments ran to the time limit, none failed early. |
+| Franka lift cube (`Isaac-Lift-Cube-Franka-v0`) | 300 | The cube is lifted (lifting reward 4.27) but ends **0.50 m** from its goal on average, so goal tracking is weak. About a quarter of episode ends are drops (0.61 drop terminations against 1.77 time-outs per reset step). |
+| Franka open drawer (`Isaac-Open-Drawer-Franka-v0`) | 300 | **No success rate available**: the task only logs reward terms. The handle approach term is 3.96 and the open-drawer bonus 5.61, which are reward units, not a fraction of drawers opened. |
+
+These runs are short (the stock tasks are normally trained much longer), so read them as a floor. The reward values are per-episode sums from Isaac Lab, not probabilities.
+
 How to read it without fooling yourself:
 - **Rewards cannot be compared between robots.** Each task has its own reward terms and scales. Spot's 230 does not mean it walks better than Go2's 29.
 - **Spot is still the weakest result.** The second run (500 iterations, up from 300) cut the velocity error from 1.79 to 1.28 m/s, which is still poor, and episodes now end early on average (886 of 1000 steps). It needs more iterations or tuning.
@@ -106,7 +116,7 @@ How to read it without fooling yourself:
 **Problems with the recordings themselves**
 - The ANYmal-D, Go2 flat, H1 and G1 GIFs show 16 robots at once from a distance, with command arrows on top. They are hard to judge by eye.
 - The Spot GIF was re-recorded close up with one robot in frame.
-- The colour pick GIF is zoomed in on the arm; the four cubes are not all in frame together.
+- The colour pick GIF now shows the whole workspace (all four cubes and slots) and plays at 6x speed. The slots are empty floor, not marked, so you only see them once a cube lands.
 
 ## 4. Problems met and fixes
 
@@ -124,7 +134,7 @@ All of these were hit on this machine.
 
 - **Cassie:** the first run hit the 25-minute cap at iteration 248 and was recorded from iteration 200. It was re-run for the full 400 iterations once the GPU was free. Forward speed tracking is fair (0.35 m/s) but yaw tracking is poor (1.04 rad/s) and some episodes end early (mean episode 918 of 1000 steps).
 - **Go2 on rough terrain:** the first run was cut short and a GPU fault (NVIDIA Xid, reboot needed) killed the next attempt, so this is the third run. It completed 400 iterations: mean reward 9.8, velocity error xy 1.33 m/s (poor), average terrain level only 0.27, 1024 environments. The clip follows one of 8 robots on random rough ground. It stands and moves, but tracking is weak, and other robots in the same run sprawled flat or stayed on stairs, so this is the best of four I looked at, not typical.
-- **Arm tasks (UR10 reach, Franka lift, Franka drawer, Shadow hand):** short stock-task runs, recorded but not evaluated. No success rates were measured.
+- **Arm tasks:** UR10 reach, Franka lift and Franka drawer now have a short evaluation (see section 3); the drawer has no success measure, and the Shadow hand is still recorded but not evaluated. No arm task has a real success rate.
 - **G1:** the full run finished and it stays up, but yaw tracking is poor (0.53 rad/s) and the reward is not comparable to other robots.
 - **OP3 in Isaac:** not possible on this install. The [OP3 repo](https://github.com/darshmenon/op3-bipedal-rl) needs Isaac Sim 5.x / Isaac Lab 2.3.
 - **ROS 2 link** (UR3 MoveIt pick and place, quadruped Nav2) through Isaac's ROS 2 bridge: the extension is installed, but nothing is connected or tested.
