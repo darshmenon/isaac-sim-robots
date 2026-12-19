@@ -246,7 +246,6 @@ All of these were hit on this machine.
 - **OP3 in Isaac:** not possible on this install. The [OP3 repo](https://github.com/darshmenon/op3-bipedal-rl) needs Isaac Sim 5.x / Isaac Lab 2.3.
 - **ROS 2 link through Isaac's bridge** (MoveIt for the UR10, Nav2 for the quadruped): the extension is installed, but nothing is connected or tested. Nav2 has been run against MuJoCo instead (section 3.6). MoveIt has not been tried.
 - **A parallel-jaw gripper (Robotiq 2F-140 or 2F-85) on the UR10 is not working.** The suction gripper in the UR10 demos attaches a joint when the cup is near the cube, so it is not a physical grasp. A first attempt to bolt the 2F-140 to the UR10e wrist with a fixed joint gave PhysX errors and an unusable render; the likely cause is that the joint targeted the wrong body. My UR3 project also never got a Robotiq to hold a cube reliably in Gazebo. Unverified.
-- **No licence file yet.**
 
 ## 6. Related repos
 
