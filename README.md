@@ -68,7 +68,7 @@ Single frames from the recordings (720p). The Go2 frames come from the pretraine
 
 - [1. Install](#1-install)
 - [2. Run a demo](#2-run-a-demo): scripted scenes, trained tasks, script index
-- [3. Results, read honestly](#3-results-read-honestly): [scripted](#31-scripted-scenes), [locomotion](#32-trained-locomotion), [arms](#33-trained-arms), [how to read it](#34-how-to-read-it), [recordings](#35-problems-with-the-recordings)
+- [3. Results, read honestly](#3-results-read-honestly): [scripted](#31-scripted-scenes), [locomotion](#32-trained-locomotion), [arms](#33-trained-arms), [how to read it](#34-how-to-read-it), [recordings](#35-problems-with-the-recordings), [Nav2 in MuJoCo](#36-nav2-in-mujoco-cpu-only)
 - [4. Problems met and fixes](#4-problems-met-and-fixes)
 - [5. Limits and not done yet](#5-limits-and-not-done-yet)
 - [6. Related repos](#6-related-repos)
@@ -139,7 +139,7 @@ scripts/train_play_record.sh go2_flat Isaac-Velocity-Flat-Unitree-Go2-v0 Isaac-V
 | UR10 | Suction pick and place of one cube (`scripts/ur10_pick_place.py`) | Cube ends within 1 mm of the target |
 | UR10 | Four coloured cubes, one after another, each to its own slot (`scripts/ur10_pick_by_color.py`) | All four placed, 0.000 m error at the end of each pick |
 
-**Newer scripted scenes (ideas from my UR3 pick-and-place and rosnav projects): written, not yet checked.** `ur10_conveyor_sort.py`, `ur10_dual_arm_sort.py`, `ur10_mobile_pick.py`, `jetbot_planned_nav.py` and `jetbot_fleet_nav.py` are all scripted: the belt, the base motion and the planner are hand-written, not learned, and the navigation planner is a simple A* script, not Nav2. They have no results here until each has run and the final positions have been read from its log.
+**Newer scripted scenes (ideas from my UR3 pick-and-place and rosnav projects): framing checked, no results yet.** `ur10_conveyor_sort.py`, `ur10_dual_arm_sort.py`, `ur10_mobile_pick.py`, `ur10_stack_cubes.py`, `jetbot_planned_nav.py` and `jetbot_fleet_nav.py` are all scripted: the belt, the base motion and the planner are hand-written, not learned, and the navigation planner is a simple A* script, not Nav2. Their first full runs were unusable: the views pointed at empty floor, and in the dual-arm scene both arms sat on top of each other. The views are now aimed from the target position (`scripts/camera_rig.py`) and the arms are placed correctly. Only short runs of 300 to 600 steps have been checked by eye since. The mobile base has visual wheels that roll as it moves, but the base is moved directly, not driven by them. None of these has a finished run or a result number here yet.
 
 ### 3.2 Trained locomotion
 
@@ -188,6 +188,19 @@ Without fooling yourself:
 - The Spot GIF was re-recorded close up with one robot in frame.
 - The colour pick GIF now shows the whole workspace (all four cubes and slots) and plays at 6x speed. The slots are empty floor, not marked, so you only see them once a cube lands.
 
+### 3.6 Nav2 in MuJoCo (CPU only)
+
+`scripts/nav2_mujoco/` drives a small two-wheeled robot through the same room as the Jetbot scene with the real Nav2 stack (ROS 2 Humble, NavFn planner, DWB controller, static map). MuJoCo simulates the robot and a laser scan, and a small bridge (`bridge.py`) publishes the scan, odometry and transforms and takes velocity commands. This is not Isaac: it needs no GPU, and it is not connected to Isaac's ROS 2 bridge.
+
+| Run | Goals reached (of 3) | Note |
+|---|---|---|
+| Default settings, tight inflation | 1 | Two goals failed ("plan of zero length", "failed to make progress"); the CPU was also busy |
+| Looser inflation, CPU free | 3 (33.7, 58.3 and 75.3 simulated s) | |
+| Same, with the video drawn live | 1 | Drawing frames slowed the simulation and broke Nav2's timing, so the video is now replayed from a pose log |
+| Replayed video run | 3 (32.5, 57.7 and 75.1 simulated s) | `scripts/nav2_mujoco/run_demo.sh OUTDIR --frames` |
+
+One room, one robot, three goals. Odometry is the simulator's true pose, and there is no localisation (the map to odom link is fixed). The settings come from Humble's defaults with a smaller robot radius, lower obstacle inflation, a longer progress allowance and a larger local window, using the rosnav settings as a guide. A variant with two patrolling boxes (`DYNAMIC=1`) is written but does not work yet: one run reached 1 of 3 goals, and a second, slower run was stopped after 240 simulated seconds without reaching the first goal (the robot ended up at the wall next to a moving box).
+
 ## 4. Problems met and fixes
 
 All of these were hit on this machine.
@@ -208,8 +221,8 @@ All of these were hit on this machine.
 - **Arm tasks:** UR10 reach, Franka lift and Franka drawer now have a short evaluation (see section 3); the drawer has no success measure, and the Shadow hand is still recorded but not evaluated. No arm task has a real success rate.
 - **G1:** the full run finished and it stays up, but yaw tracking is poor (0.53 rad/s) and the reward is not comparable to other robots.
 - **OP3 in Isaac:** not possible on this install. The [OP3 repo](https://github.com/darshmenon/op3-bipedal-rl) needs Isaac Sim 5.x / Isaac Lab 2.3.
-- **ROS 2 link** (UR3 MoveIt pick and place, quadruped Nav2) through Isaac's ROS 2 bridge: the extension is installed, but nothing is connected or tested.
-- **A parallel-jaw gripper (Robotiq 2F-140 or 2F-85) on the UR10 is not tried.** The suction gripper in the UR10 demos attaches a joint when the cup is near the cube, so it is not a physical grasp. Isaac Sim 4.5 ships both Robotiq models (their joint layout was inspected, nothing was assembled or run yet), and the plan is to attach one at the UR10e `ee_joint`. Unverified.
+- **ROS 2 link through Isaac's bridge** (MoveIt for the UR10, Nav2 for the quadruped): the extension is installed, but nothing is connected or tested. Nav2 has been run against MuJoCo instead (section 3.6). MoveIt has not been tried.
+- **A parallel-jaw gripper (Robotiq 2F-140 or 2F-85) on the UR10 is not working.** The suction gripper in the UR10 demos attaches a joint when the cup is near the cube, so it is not a physical grasp. A first attempt to bolt the 2F-140 to the UR10e wrist with a fixed joint gave PhysX errors and an unusable render; the likely cause is that the joint targeted the wrong body. My UR3 project also never got a Robotiq to hold a cube reliably in Gazebo. Unverified.
 - **No licence file yet.**
 
 ## 6. Related repos

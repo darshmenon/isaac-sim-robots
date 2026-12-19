@@ -35,7 +35,13 @@ class Bridge(Node):
             self.renderer = mujoco.Renderer(self.m, a.size[1], a.size[0])
             self.cam = mujoco.MjvCamera(); self.cam.type = mujoco.mjtCamera.mjCAMERA_TRACKING; self.cam.trackbodyid = self.base
             self.cam.distance, self.cam.elevation, self.cam.azimuth = 3.6, -40, 90
+        self.movers = []
+        for i in range(2):
+            bid = mujoco.mj_name2id(self.m, mujoco.mjtObj.mjOBJ_BODY, f"mover{i}")
+            if bid >= 0: self.movers.append((self.m.body_mocapid[bid], self.m.body_pos[bid].copy()))
         self.dt = self.m.opt.timestep; self.rate = a.speed
+        self.logf = open(a.log, "w") if a.log else None
+        if self.logf: self.logf.write("t," + ",".join(f"q{i}" for i in range(self.m.nq)) + "".join(f",m{i}x,m{i}y" for i in range(len(self.movers))) + "\n")
 
     def on_cmd(self, msg):
         self.cmd = (msg.linear.x, msg.angular.z); self.last_cmd = time.time()
@@ -55,6 +61,10 @@ class Bridge(Node):
     def step(self):
         v, w = self.cmd if time.time() - self.last_cmd < 1.0 else (0.0, 0.0)
         self.d.ctrl[0] = (v - w * HALF_TRACK) / WHEEL_R; self.d.ctrl[1] = (v + w * HALF_TRACK) / WHEEL_R
+        for k, (mid, p0) in enumerate(self.movers):  # patrol with a triangle wave: mover 0 along y (right side of the room), mover 1 along x (top)
+            half, v = (1.6, 0.25) if k == 0 else (2.0, 0.25)
+            ph = (self.d.time * v) % (4 * half); off = (ph if ph < 2 * half else 4 * half - ph) - half
+            self.d.mocap_pos[mid] = [p0[0] + (0.0 if k == 0 else off), p0[1] + (off if k == 0 else 0.0), p0[2]]
         mujoco.mj_step(self.m, self.d); self.n += 1
         t = self.d.time; stamp = rclpy.time.Time(seconds=int(t), nanoseconds=int((t % 1) * 1e9)).to_msg()
         if self.n % 5 == 0:  # 40 Hz
@@ -71,6 +81,8 @@ class Bridge(Node):
             sc = LaserScan(); sc.header.stamp = stamp; sc.header.frame_id = "base_link"
             sc.angle_min, sc.angle_max, sc.angle_increment = -math.pi, math.pi - 2 * math.pi / N_RAYS, 2 * math.pi / N_RAYS
             sc.range_min, sc.range_max = 0.05, MAX_RANGE; sc.ranges = [float(r) for r in self.scan()]; self.scan_pub.publish(sc)
+        if self.logf and self.n % 10 == 0:
+            self.logf.write(f"{self.d.time:.3f}," + ",".join(f"{v:.5f}" for v in self.d.qpos) + "".join(f",{self.d.mocap_pos[mid][0]:.4f},{self.d.mocap_pos[mid][1]:.4f}" for mid, _ in self.movers) + "\n")
         if self.renderer and self.n % self.every == 0:
             self.renderer.update_scene(self.d, self.cam)
             from PIL import Image
@@ -79,7 +91,7 @@ class Bridge(Node):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--model", default="room.xml"); ap.add_argument("--frames", default=""); ap.add_argument("--every", type=int, default=10); ap.add_argument("--size", type=int, nargs=2, default=[1280, 720])
-    ap.add_argument("--speed", type=float, default=1.0, help="real-time factor; 1 is real time"); a, _ = ap.parse_known_args()
+    ap.add_argument("--log", default="", help="write robot poses to this CSV for an offline replay"); ap.add_argument("--speed", type=float, default=1.0, help="real-time factor; 1 is real time"); a, _ = ap.parse_known_args()
     rclpy.init(); node = Bridge(a); t0 = time.time()
     try:
         while rclpy.ok():

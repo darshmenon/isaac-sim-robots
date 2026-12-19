@@ -9,7 +9,11 @@ START = (-3.2, -3.2)
 RES = 0.05; HALF = 4.5  # map covers -4.5..4.5 m
 
 
-def room_xml():
+MOVERS = [(3.2, 0.0, 0.0, 1.6, 0.25, 0.0), (0.0, 3.2, 2.0, 0.0, 0.25, 2.0)]  # start x, start y, patrol half-length in x, in y, speed (m/s), phase (rad); the box patrols +/- half-length around its start
+
+
+def room_xml(dynamic=False):
+    movers = "\n".join(f'    <body name="mover{i}" mocap="true" pos="{x} {y} 0.25"><geom type="box" size="0.2 0.2 0.25" rgba="0.95 0.55 0.2 1"/></body>' for i, (x, y, hx, hy, v, ph) in enumerate(MOVERS)) if dynamic else ""
     boxes = "\n".join(f'    <geom name="obst{i}" type="box" pos="{x} {y} 0.25" size="{w/2} {d/2} 0.25" rgba="0.55 0.62 0.8 1"/>' for i, (x, y, w, d) in enumerate(OBST))
     return f"""<mujoco model="nav_room">
   <option timestep="0.005" integrator="implicitfast"/>
@@ -21,6 +25,7 @@ def room_xml():
     <light pos="0 0 6" dir="0 0 -1" diffuse="0.8 0.8 0.8"/>
     <geom name="floor" type="plane" size="14 14 0.1" material="floor"/>
 {boxes}
+{movers}
     <body name="base" pos="{START[0]} {START[1]} 0.06">
       <freejoint name="root"/>
       <geom name="chassis" type="box" size="0.15 0.10 0.04" mass="2" rgba="0.95 0.95 0.97 1"/>
@@ -52,6 +57,6 @@ def write_map(out):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--out", default="."); a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
-    open(os.path.join(a.out, "room.xml"), "w").write(room_xml()); write_map(a.out)
+    ap = argparse.ArgumentParser(); ap.add_argument("--out", default="."); ap.add_argument("--dynamic", action="store_true", help="add two moving boxes that patrol across the robot route"); a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
+    open(os.path.join(a.out, "room.xml"), "w").write(room_xml(a.dynamic)); write_map(a.out)
     print("wrote room.xml, map.pgm, map.yaml in", os.path.abspath(a.out))
