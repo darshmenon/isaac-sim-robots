@@ -2,7 +2,7 @@
 Each arm owns two cubes; scripted pick-and-place, headless, 1920x1080. python ur10_dual_arm_sort.py [--out DIR]"""
 import argparse, os, subprocess, time
 p = argparse.ArgumentParser(); p.add_argument("--out", default="out"); p.add_argument("--every", type=int, default=3); p.add_argument("--max-steps", type=int, default=12000)
-p.add_argument("--cam", default="0.8,-2.6,2.0,58,90"); p.add_argument("--focal", type=float, default=1.5)
+p.add_argument("--cam", default="0.0,-2.1,1.5,26.6,90.0"); p.add_argument("--focal", type=float, default=1.5)
 args, _ = p.parse_known_args()
 from isaacsim import SimulationApp
 W, H = 1920, 1080
@@ -21,7 +21,8 @@ world = World(stage_units_in_meters=1.0); hero_look.apply(world)
 home = np.array([-np.pi / 2, -np.pi / 2, -np.pi / 2, -np.pi / 2, np.pi / 2, 0])
 A = world.scene.add(UR10(prim_path="/World/UR10_A", name="ur10_a", position=np.array([-0.8, 0.0, 0.0]), attach_gripper=True))
 B = world.scene.add(UR10(prim_path="/World/UR10_B", name="ur10_b", position=np.array([0.8, 0.0, 0.0]), attach_gripper=True))
-for r in (A, B): r.set_joints_default_state(positions=home)
+for r, x in ((A, -0.8), (B, 0.8)):
+    r.set_joints_default_state(positions=home); r.set_world_pose(position=np.array([x, 0.0, 0.0])); r.set_default_state(position=np.array([x, 0.0, 0.0]))  # without the default state the reset at start puts both arms back at the origin
 S = 0.0515
 colors = {"green": (0, 0.8, 0), "blue": (0, 0.2, 1), "yellow": (1, 0.85, 0), "orange": (1, 0.25, 0)}
 # (arm, pick x, pick y, bin x, bin y); bins sit in the middle strip both arms can reach

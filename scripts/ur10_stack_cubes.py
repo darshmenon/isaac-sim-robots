@@ -1,8 +1,8 @@
 """UR10 stacks four coloured cubes into one tower (pick-and-place idea from the UR3 project). Scripted, headless, 1920x1080. python ur10_stack_cubes.py [--out DIR]"""
 import argparse, os, subprocess, time
 p = argparse.ArgumentParser(); p.add_argument("--out", default="out"); p.add_argument("--every", type=int, default=4); p.add_argument("--max-steps", type=int, default=9000)
-p.add_argument("--focal", type=float, default=1.8, help="camera focal length; smaller is wider (the pick and place script uses 1.3)")
-p.add_argument("--cam", default="1.6,-1.2,1.3,52,125", help="camera x,y,z,pitch_deg,yaw_deg (default frames all cubes and slots)")
+p.add_argument("--focal", type=float, default=1.4, help="camera focal length; smaller is wider (the pick and place script uses 1.3)")
+p.add_argument("--cam", default="1.3,-0.9,1.1,28.3,127.7", help="camera x,y,z,pitch_deg,yaw_deg (default frames all cubes and slots)")
 args, _ = p.parse_known_args()
 from isaacsim import SimulationApp
 app = SimulationApp({"headless": True, "create_new_stage": False, "width": 1920, "height": 1080})
@@ -42,6 +42,11 @@ while app.is_running() and k < len(order) and n < args.max_steps:
     if not world.is_playing(): continue
     c = order[k]; cp, _ = cubes[c].get_world_pose(); jp = ur10.get_joint_positions()
     art.apply_action(ctrl.forward(picking_position=cp, placing_position=np.array([*TOWER, S / 2 + k * S]), current_joint_positions=jp, end_effector_offset=np.array([0, 0, 0.025])))
+    if os.environ.get("GRIPPER_CAM") == "1":  # close view that follows the gripper (smoothed so it does not jitter)
+        import camera_rig
+        ee = np.array(ur10.end_effector.get_world_pose()[0]); sm = ee if "sm" not in globals() else 0.9 * sm + 0.1 * ee
+        eye = sm + np.array([0.5, -0.55, 0.35]); gp, gy = camera_rig.look_at(eye, sm)
+        cam.set_world_pose(position=eye, orientation=euler_angles_to_quat(np.array([0.0, gp, gy]), degrees=True)); world.step(render=True)  # one more render so the frame matches the new camera pose (the first try gave black bands)
     if n % args.every == 0:
         rgb = cam.get_rgb()
         if rgb is not None and rgb.size:

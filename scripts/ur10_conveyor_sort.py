@@ -3,7 +3,7 @@ The belt is scripted: cubes are driven along it until they reach the pick statio
 python ur10_conveyor_sort.py [--out DIR]"""
 import argparse, os, subprocess, time
 p = argparse.ArgumentParser(); p.add_argument("--out", default="out"); p.add_argument("--every", type=int, default=3); p.add_argument("--max-steps", type=int, default=14000)
-p.add_argument("--cam", default="2.4,-1.9,1.6,62,140"); p.add_argument("--focal", type=float, default=1.7)
+p.add_argument("--cam", default="1.9,-1.4,1.25,21.6,135.0"); p.add_argument("--focal", type=float, default=1.7)
 args, _ = p.parse_known_args()
 from isaacsim import SimulationApp
 W, H = 1920, 1080

@@ -1,13 +1,18 @@
 """Hero look for the scripted scenes: Isaac Lab's own clear-sky dome light (the one behind the nice Go2 frames) and a light matte floor
-instead of the blue dev grid. Off unless HERO_LOOK=1, so existing scenes are unchanged.
+instead of the blue dev grid. Off unless HERO_LOOK=1, so existing scenes are unchanged. HERO_LOOK=dark uses a dark floor, HERO_LOOK=outdoor a grass-coloured one under the same sky.
 Use in a scene:  import hero_look; hero_look.apply(world)   (replaces world.scene.add_default_ground_plane())"""
 import os
 
 
 def apply(world, intensity=750.0, floor_rgb=(0.80, 0.80, 0.78)):
     world.scene.add_default_ground_plane()
-    if os.environ.get("HERO_LOOK", "0") != "1":
+    look = os.environ.get("HERO_LOOK", "0")
+    if look not in ("1", "dark", "outdoor"):
         return
+    if look == "dark":  # the first try (floor 0.10, sky 750) came out light grey: the sky overexposes a dark floor, so lower both
+        floor_rgb = (0.05, 0.05, 0.06); intensity = 220.0
+    if look == "outdoor":  # first try came out pale mint for the same reason
+        floor_rgb = (0.14, 0.28, 0.09); intensity = 420.0
     try:
         import numpy as np
         import omni.usd
