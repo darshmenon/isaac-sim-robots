@@ -1,5 +1,5 @@
 """Hero look for the scripted scenes: Isaac Lab's own clear-sky dome light (the one behind the nice Go2 frames) and a light matte floor
-instead of the blue dev grid. Off unless HERO_LOOK=1, so existing scenes are unchanged. HERO_LOOK=dark uses a dark floor, HERO_LOOK=outdoor a grass-coloured one under the same sky.
+instead of the blue dev grid. Off unless HERO_LOOK=1, so existing scenes are unchanged. HERO_LOOK=dark uses a dark floor, HERO_LOOK=outdoor a grass-coloured one under the same sky. HERO_LOOK=room, warehouse or office loads that indoor environment from NVIDIA's Isaac asset server.
 Use in a scene:  import hero_look; hero_look.apply(world)   (replaces world.scene.add_default_ground_plane())"""
 import os
 
@@ -7,6 +7,23 @@ import os
 def apply(world, intensity=750.0, floor_rgb=(0.80, 0.80, 0.78)):
     world.scene.add_default_ground_plane()
     look = os.environ.get("HERO_LOOK", "0")
+    if look in ("room", "warehouse", "office"):  # a real indoor environment from NVIDIA's Isaac asset server instead of the plain floor
+        try:
+            from isaacsim.core.utils.nucleus import get_assets_root_path
+            from isaacsim.core.utils.stage import add_reference_to_stage
+            import omni.usd
+            from pxr import UsdGeom
+            suffix = {"room": "/Isaac/Environments/Simple_Room/simple_room.usd", "warehouse": "/Isaac/Environments/Simple_Warehouse/warehouse.usd",
+                      "office": "/Isaac/Environments/Office/office.usd"}[look]
+            stage = omni.usd.get_context().get_stage()
+            grid = stage.GetPrimAtPath("/World/defaultGroundPlane/Environment")
+            if grid and grid.IsValid():
+                UsdGeom.Imageable(grid).MakeInvisible()
+            add_reference_to_stage(usd_path=get_assets_root_path() + suffix, prim_path="/World/HeroEnv")
+            print(f"[hero_look] environment {look} added", flush=True)
+        except Exception as e:
+            print(f"[hero_look] environment not applied: {e}", flush=True)
+        return
     if look not in ("1", "dark", "outdoor"):
         return
     if look == "dark":  # the first try (floor 0.10, sky 750) came out light grey: the sky overexposes a dark floor, so lower both

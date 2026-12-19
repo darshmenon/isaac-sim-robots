@@ -68,7 +68,7 @@ Single frames from the recordings (720p). The Go2 frames come from the pretraine
 
 - [1. Install](#1-install)
 - [2. Run a demo](#2-run-a-demo): scripted scenes, trained tasks, script index
-- [3. Results, read honestly](#3-results-read-honestly): [scripted](#31-scripted-scenes), [locomotion](#32-trained-locomotion), [arms](#33-trained-arms), [how to read it](#34-how-to-read-it), [recordings](#35-problems-with-the-recordings), [Nav2 in MuJoCo](#36-nav2-in-mujoco-cpu-only)
+- [3. Results, read honestly](#3-results-read-honestly): [scripted](#31-scripted-scenes), [locomotion](#32-trained-locomotion), [arms](#33-trained-arms), [how to read it](#34-how-to-read-it), [recordings](#35-problems-with-the-recordings), [Nav2 in MuJoCo](#36-nav2-in-mujoco-cpu-only), [realistic worlds](#37-realistic-worlds)
 - [4. Problems met and fixes](#4-problems-met-and-fixes)
 - [5. Limits and not done yet](#5-limits-and-not-done-yet)
 - [6. Related repos](#6-related-repos)
@@ -200,6 +200,29 @@ Without fooling yourself:
 | Replayed video run | 3 (32.5, 57.7 and 75.1 simulated s) | `scripts/nav2_mujoco/run_demo.sh OUTDIR --frames` |
 
 One room, one robot, three goals. Odometry is the simulator's true pose, and there is no localisation (the map to odom link is fixed). The settings come from Humble's defaults with a smaller robot radius, lower obstacle inflation, a longer progress allowance and a larger local window, using the rosnav settings as a guide. A variant with two patrolling boxes (`DYNAMIC=1`) is written but does not work yet: one run reached 1 of 3 goals, and a second, slower run was stopped after 240 simulated seconds without reaching the first goal (the robot ended up at the wall next to a moving box).
+
+### 3.7 Realistic worlds
+
+The scripted scenes use Isaac's plain grid floor unless told otherwise. `scripts/hero_look.py` switches the look with one environment variable, so no scene code changes:
+
+| `HERO_LOOK` | What you get |
+|---|---|
+| unset | Isaac's default grid floor |
+| `1`, `dark`, `outdoor` | clear-sky light with a light, dark or grass-coloured floor |
+| `room`, `warehouse`, `office` | an indoor environment from NVIDIA's Isaac asset server, loaded at run time |
+
+```bash
+HERO_LOOK=room python scripts/ur10_stack_cubes.py --out out
+```
+
+Status: the `room` look is checked on the stacking and mobile pick scenes (wood floor, walls, window, soft light). The `warehouse` and `office` looks are not checked yet. Full-length runs in the room are still to do. One thing to check there: the room has a large piece of furniture near the origin, so the arm and cubes may overlap it.
+
+For the Nav2 run in section 3.6, two more scripts work from the saved pose log and need no Isaac and no GPU:
+
+- `scripts/nav2_mujoco/topdown_render.py RUN_DIR OUT.mp4` draws the occupancy map, the robot with its heading, the trail it drove and the three goals, with a simulated-time label. The trail is where the robot went, not the path the planner chose.
+- `scripts/nav2_mujoco/dress_room.py RUN_DIR` writes `room_real.xml`, a copy of the room with furniture meshes of the same footprint as the obstacle boxes and a textured floor. It is visual only, so the same pose log replays on it.
+
+Asset sources: furniture models and textures are CC0 from [Poly Haven](https://polyhaven.com) (Wooden Table 01, Shelf 01, School Desk 01, Metal Office Desk, Drawer Cabinet, Concrete Floor 02, Wood Table 001). The Isaac rooms are not copied into this repo; NVIDIA's own asset licence applies to them.
 
 ## 4. Problems met and fixes
 
