@@ -1,0 +1,16 @@
+__pycache__/
+# local outputs and agent notes (not committed)
+out/
+*_frames/
+sweeps/
+STORY.md
+NOTES.md
+TODO.md
+COMMIT_PLAN.md
+.code-review-graph/
+.pytest_cache/
+*.pid
+*.log
+*.mp4
+*.webm
+*.mkv
