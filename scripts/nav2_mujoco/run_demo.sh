@@ -1,7 +1,7 @@
 #!/bin/bash
 # Nav2 drives a MuJoCo differential-drive robot through the Jetbot room to three goals. CPU only.  Usage: ./run_demo.sh OUTDIR [--frames]
 # ROS_DOMAIN_ID is set to 77 so it does not mix with other ROS 2 jobs.
-OUT=${1:-/home/asimov/isaac_demos/nav2_mujoco}; FR=${2:-}; H=$(cd "$(dirname "$0")" && pwd); mkdir -p $OUT; cd $OUT
+OUT=${1:-$PWD/nav2_run}; FR=${2:-}; H=$(cd "$(dirname "$0")" && pwd); mkdir -p $OUT; cd $OUT
 source /opt/ros/humble/setup.bash; export ROS_DOMAIN_ID=77 MUJOCO_GL=osmesa
 python3 $H/make_room.py --out $OUT ${DYNAMIC:+--dynamic} > /dev/null
 pids=()

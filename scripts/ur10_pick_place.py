@@ -1,4 +1,4 @@
-"""UR10 pick and place in Isaac Sim (headless): suction gripper picks a cube and places it at a target; records an MP4 and GIF.
+"""UR10 pick and place in Isaac Sim: suction gripper picks a cube and places it at a target; records an MP4 and GIF.
 Run from the Isaac env: python ur10_pick_place.py [--out DIR] [--max-steps N]
 """
 import argparse, os, subprocess, sys, time

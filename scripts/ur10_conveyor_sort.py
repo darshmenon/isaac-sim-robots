@@ -1,5 +1,5 @@
 """UR10 picks coloured cubes off a moving belt and sorts them into colour bins (idea from the UR3 conveyor + colour-pick project).
-The belt is scripted: cubes are driven along it until they reach the pick station, then held there. Headless, 1920x1080.
+The belt is scripted: cubes are driven along it until they reach the pick station, then held there. 1920x1080.
 python ur10_conveyor_sort.py [--out DIR]"""
 import argparse, os, subprocess, time
 p = argparse.ArgumentParser(); p.add_argument("--out", default="out"); p.add_argument("--every", type=int, default=3); p.add_argument("--max-steps", type=int, default=14000)

@@ -1,5 +1,5 @@
 """Arrival tolerance sweep (idea from the mobile-manipulator notes): the UR10 plans its suction pick for a cube at the nominal spot, but
-the cube is really displaced by the base's stopping error. Success rate against error -> CSV and plot. Headless, no rendering.
+the cube is really displaced by the base's stopping error. Success rate against error -> CSV and plot. no rendering.
 This is a blind pick (no vision correction), so it measures the grasp's own tolerance, not a real base-and-camera system.
 python ur10_arrival_sweep.py [--trials 4] [--out DIR]"""
 import argparse, csv, os

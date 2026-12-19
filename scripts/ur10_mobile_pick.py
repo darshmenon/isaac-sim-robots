@@ -1,5 +1,5 @@
 """Mobile manipulator: a UR10 on a driving base visits three cubes that are out of reach from the start, picks each and places it on a tray on the base
-(idea from the pickplace-rl-mobile-manipulator project). The base is a scripted kinematic platform. Headless, 1920x1080. python ur10_mobile_pick.py [--out DIR]"""
+(idea from the pickplace-rl-mobile-manipulator project). The base is a scripted kinematic platform. 1920x1080. python ur10_mobile_pick.py [--out DIR]"""
 import argparse, os, subprocess, time
 p = argparse.ArgumentParser(); p.add_argument("--out", default="out"); p.add_argument("--every", type=int, default=3); p.add_argument("--max-steps", type=int, default=14000)
 p.add_argument("--cam", default="1.6,-4.2,2.6,30,90"); p.add_argument("--focal", type=float, default=1.7)

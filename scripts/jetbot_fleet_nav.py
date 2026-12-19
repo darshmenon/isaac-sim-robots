@@ -1,4 +1,4 @@
-"""Three Jetbots cross a cluttered room at the same time, each on its own A* path to its own goal, and slow down to let a neighbour pass (idea from the rosnav multi-robot fleet). Scripted planner, not Nav2. Headless, 1920x1080, chase camera.
+"""Three Jetbots cross a cluttered room at the same time, each on its own A* path to its own goal, and slow down to let a neighbour pass (idea from the rosnav multi-robot fleet). Scripted planner, not Nav2. 1920x1080, chase camera.
 python jetbot_fleet_nav.py [--out DIR]"""
 import argparse, os, subprocess, time, heapq
 p = argparse.ArgumentParser(); p.add_argument("--out", default="out"); p.add_argument("--every", type=int, default=3); p.add_argument("--max-steps", type=int, default=16000)

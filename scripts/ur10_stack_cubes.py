@@ -1,4 +1,4 @@
-"""UR10 stacks four coloured cubes into one tower (pick-and-place idea from the UR3 project). Scripted, headless, 1920x1080. python ur10_stack_cubes.py [--out DIR]"""
+"""UR10 stacks four coloured cubes into one tower (pick-and-place idea from the UR3 project). Scripted, 1920x1080. python ur10_stack_cubes.py [--out DIR]"""
 import argparse, os, subprocess, time
 p = argparse.ArgumentParser(); p.add_argument("--out", default="out"); p.add_argument("--every", type=int, default=4); p.add_argument("--max-steps", type=int, default=9000)
 p.add_argument("--focal", type=float, default=1.4, help="camera focal length; smaller is wider (the pick and place script uses 1.3)")

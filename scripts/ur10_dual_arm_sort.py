@@ -1,5 +1,5 @@
 """Two UR10 arms work at the same time and sort four coloured cubes into bins between them (idea from the UR3 dual-arm coordination package).
-Each arm owns two cubes; scripted pick-and-place, headless, 1920x1080. python ur10_dual_arm_sort.py [--out DIR]"""
+Each arm owns two cubes; scripted pick-and-place, 1920x1080. python ur10_dual_arm_sort.py [--out DIR]"""
 import argparse, os, subprocess, time
 p = argparse.ArgumentParser(); p.add_argument("--out", default="out"); p.add_argument("--every", type=int, default=3); p.add_argument("--max-steps", type=int, default=12000)
 p.add_argument("--cam", default="0.0,-2.1,1.5,26.6,90.0"); p.add_argument("--focal", type=float, default=1.5)

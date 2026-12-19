@@ -1,4 +1,4 @@
-"""Replays a pose log from bridge.py in MuJoCo and renders it with a chase camera into an MP4 (720p). No ROS needed; run with MUJOCO_GL=osmesa."""
+"""Replays a pose log from bridge.py in MuJoCo and renders it with a following camera into an MP4 (720p). No ROS needed; run with MUJOCO_GL=osmesa."""
 import argparse, csv, os, subprocess
 import numpy as np, mujoco
 from PIL import Image

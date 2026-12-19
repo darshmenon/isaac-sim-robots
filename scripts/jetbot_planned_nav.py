@@ -1,5 +1,5 @@
 """Jetbot drives through a cluttered room to three goals on A* paths planned over the known obstacle grid (idea from the rosnav Nav2 stack:
-global planner + path follower, waypoint goals). Scripted planner, not Nav2. Headless, 1920x1080, chase camera.
+global planner + path follower, waypoint goals). Scripted planner, not Nav2. 1920x1080, chase camera.
 python jetbot_planned_nav.py [--out DIR]"""
 import argparse, os, subprocess, time, heapq
 p = argparse.ArgumentParser(); p.add_argument("--out", default="out"); p.add_argument("--every", type=int, default=3); p.add_argument("--max-steps", type=int, default=16000)

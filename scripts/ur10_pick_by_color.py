@@ -1,5 +1,5 @@
 """UR10 picks four coloured cubes one after another (green, blue, yellow, orange) and places each in its own slot, like the UR3 colour-pick demo.
-Headless; records MP4 + GIF. python ur10_pick_by_color.py [--out DIR]"""
+Records MP4 + GIF. python ur10_pick_by_color.py [--out DIR]"""
 import argparse, os, subprocess, time
 p = argparse.ArgumentParser(); p.add_argument("--out", default="out"); p.add_argument("--every", type=int, default=4); p.add_argument("--max-steps", type=int, default=9000)
 p.add_argument("--focal", type=float, default=1.8, help="camera focal length; smaller is wider (the pick and place script uses 1.3)")

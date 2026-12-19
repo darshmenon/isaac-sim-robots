@@ -1,6 +1,6 @@
 # Evaluate a trained rsl_rl policy with Isaac Lab: runs --eval_steps steps and averages the episode-end metrics from infos["log"] on steps where an env finished.
 # Copy into <IsaacLab>/scripts/reinforcement_learning/rsl_rl/ (it imports cli_args from there) and run like play.py, e.g.
-#   python scripts/reinforcement_learning/rsl_rl/eval_policy.py --task Isaac-Reach-UR10-Play-v0 --num_envs 256 --headless --eval_steps 1500 --checkpoint <model.pt>
+#   python scripts/reinforcement_learning/rsl_rl/eval_policy.py --task Isaac-Reach-UR10-Play-v0 --num_envs 256 --eval_steps 1500 --checkpoint <model.pt>
 # The metrics are Isaac Lab log values (rewards are per-episode sums, Episode_Termination values are counts per reset step), not success rates.
 # Copyright (c) 2022-2025, The Isaac Lab Project Developers.
 # All rights reserved.
