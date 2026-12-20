@@ -57,7 +57,7 @@ def astar(a, b):
 ctrl = DifferentialController(name="dc", wheel_radius=0.03, wheel_base=0.1125)
 cam = Camera(prim_path="/World/CineCam", resolution=(W, H), position=np.array([0.0, -9.5, 8.5]), orientation=euler_angles_to_quat(np.array([0.0, 42, 90]), degrees=True))
 cam.set_focal_length(1.6) if hasattr(cam, "set_focal_length") else None
-cam.initialize(); [world.step(render=True) for _ in range(15)]
+cam.initialize(); cam.set_clipping_range(0.02, 1000.0); [world.step(render=True) for _ in range(15)]
 fdir = os.path.join(args.out, "nav_frames"); os.makedirs(fdir, exist_ok=True)
 for f in os.listdir(fdir): os.remove(os.path.join(fdir, f))
 drawn = []

@@ -7,14 +7,16 @@ import os
 def apply(world, intensity=750.0, floor_rgb=(0.80, 0.80, 0.78)):
     world.scene.add_default_ground_plane()
     look = os.environ.get("HERO_LOOK", "0")
-    if look in ("room", "warehouse", "office"):  # a real indoor environment from NVIDIA's Isaac asset server instead of the plain floor
+    if look in ("room", "warehouse", "office", "hospital", "full_warehouse", "shelves", "forklifts", "rivermark"):  # a real indoor environment from NVIDIA's Isaac asset server instead of the plain floor
         try:
             from isaacsim.core.utils.nucleus import get_assets_root_path
             from isaacsim.core.utils.stage import add_reference_to_stage
             import omni.usd
             from pxr import UsdGeom
             suffix = {"room": "/Isaac/Environments/Simple_Room/simple_room.usd", "warehouse": "/Isaac/Environments/Simple_Warehouse/warehouse.usd",
-                      "office": "/Isaac/Environments/Office/office.usd"}[look]
+                      "office": "/Isaac/Environments/Office/office.usd", "hospital": "/Isaac/Environments/Hospital/hospital.usd",
+                      "full_warehouse": "/Isaac/Environments/Simple_Warehouse/full_warehouse.usd", "shelves": "/Isaac/Environments/Simple_Warehouse/warehouse_multiple_shelves.usd",
+                      "forklifts": "/Isaac/Environments/Simple_Warehouse/warehouse_with_forklifts.usd", "rivermark": "/Isaac/Environments/Outdoor/Rivermark/rivermark.usd"}[look]
             stage = omni.usd.get_context().get_stage()
             grid = stage.GetPrimAtPath("/World/defaultGroundPlane/Environment")
             if grid and grid.IsValid():

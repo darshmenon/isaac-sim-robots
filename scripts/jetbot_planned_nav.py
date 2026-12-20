@@ -55,6 +55,7 @@ def astar(a, b):
     return path[::-1]
 ctrl = DifferentialController(name="dc", wheel_radius=0.03, wheel_base=0.1125)
 cam = Camera(prim_path="/World/CineCam", resolution=(W, H), position=np.array([0.0, -9.5, 8.5]), orientation=euler_angles_to_quat(np.array([0.0, 42, 90]), degrees=True))
+cam.initialize(); cam.set_clipping_range(0.02, 1000.0); cam.set_focal_length(cam.get_horizontal_aperture() / 2 / np.tan(np.radians(70) / 2))
 cam.set_focal_length(1.6) if hasattr(cam, "set_focal_length") else None
 cam.initialize(); [world.step(render=True) for _ in range(15)]
 fdir = os.path.join(args.out, "nav_frames"); os.makedirs(fdir, exist_ok=True)
@@ -79,7 +80,7 @@ while app.is_running() and gi < len(goals) and n < args.max_steps:
         if gi < len(goals): path = astar(pos[:2], goals[gi]); draw(path, gi)
     if os.environ.get("JETBOT_FIXED_CAM") is None:  # close camera that keeps the Jetbot in view; set JETBOT_FIXED_CAM=1 for the wide fixed view
         import camera_rig
-        _eye = (pos[0], pos[1] - 2.2, 1.6); _p, _y = camera_rig.look_at(_eye, (pos[0], pos[1], 0.1))
+        _eye = (pos[0], pos[1] - 2.6, 2.0); _p, _y = camera_rig.look_at(_eye, (pos[0], pos[1] + 0.4, 0.1))
         cam.set_world_pose(position=np.array(_eye), orientation=euler_angles_to_quat(np.array([0.0, _p, _y]), degrees=True))
     if n % args.every == 0:
         rgb = cam.get_rgb()
