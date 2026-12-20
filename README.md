@@ -224,6 +224,30 @@ For the Nav2 run in section 3.6, two more scripts work from the saved pose log a
 
 Asset sources: furniture models and textures are CC0 from [Poly Haven](https://polyhaven.com) (Wooden Table 01, Shelf 01, School Desk 01, Metal Office Desk, Drawer Cabinet, Concrete Floor 02, Wood Table 001). The Isaac rooms are not copied into this repo; NVIDIA's own asset licence applies to them.
 
+### 3.8 Robot pictures in Isaac RTX
+
+Robot renders in Isaac RTX.
+
+<p align="center"><img src="docs/robot_gallery.jpg" alt="Twelve robots rendered in Isaac RTX: Go2, A1, Spot, Jackal, Dingo, Create 3, CRX-10iA, Festo cobot, Crazyflie, Allegro hand, OP3, OpenMANIPULATOR-X" width="90%"/></p>
+
+Joints moved by a hand-coded sine sweep with gravity off. No learned policy, and the robots do not walk.
+
+<p align="center">
+<img src="docs/motion/spot_motion.gif" width="32%"/> <img src="docs/motion/a1_motion.gif" width="32%"/> <img src="docs/motion/go2_motion.gif" width="32%"/><br/>
+<img src="docs/motion/h1_motion.gif" width="32%"/> <img src="docs/motion/g1_motion.gif" width="32%"/> <img src="docs/motion/franka_motion.gif" width="32%"/>
+</p>
+
+```bash
+HERO_LOOK=room python scripts/lab_scene.py --robots franka,gen3,tm12 --out out/lab     # robot on a table with blocks, four stills and an orbit
+HERO_LOOK=room python scripts/robot_stills.py --only spot,go2 --out out/stills         # three angles per robot
+HERO_LOOK=room python scripts/robot_lineup.py --out out/lineup                         # biped, quadruped, mobile base and arms together
+HERO_LOOK=outdoor python scripts/stairs_scene.py --out out/stairs                      # legged robots placed on box stairs (placed, not climbing)
+```
+
+Add `--pt` to any of them for path tracing (slower, cleaner light). On the CPU, with no Isaac: `MUJOCO_GL=osmesa python scripts/mujoco_stills.py`, `scripts/metaworld_clip.py` (Meta-World scripted experts, needs `pip install` of Meta-World, MIT) and `scripts/mujoco_tidybot.py`.
+
+Credits: worlds (Simple Room, Simple Warehouse, warehouse with forklifts, warehouse with shelves, Office, Hospital, Rivermark) and the Jackal, Dingo, Create 3, Go2, A1, Spot, CRX-10iA, Festo cobot, Crazyflie, Allegro hand, Franka, G1, H1, TM12 and Gen3 robots are NVIDIA Isaac Sim 4.5 assets, used under NVIDIA's asset terms; the USD files are not republished here. OP3 and OpenMANIPULATOR-X are ROBOTIS (Apache-2.0). Props and skies are Poly Haven (CC0).
+
 ## 4. Problems met and fixes
 
 All of these were hit on this machine.
