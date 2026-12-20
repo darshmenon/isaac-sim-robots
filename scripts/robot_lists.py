@@ -24,3 +24,5 @@ ROBOTS.update({"neo": _NV + "1X/Neo/Neo.usd", "digit": _NV + "Agility/Digit/digi
                "g1_hand": _NV + "Unitree/G1/G1_with_hand/g1_29dof_with_hand_rev_1_0.usd", "quadcopter": _NV + "Quadcopter/quadcopter.usd", "ingenuity": _NV + "Ingenuity/ingenuity.usd"})
 ROBOTS.update({"anymal_b": _NV + "ANYbotics/anymal_b/anymal.usd", "anymal_c": _NV + "ANYbotics/anymal_c.usd", "anymal_d": _NV + "ANYbotics/anymal_d/anymal.usd", "spot_arm": _NV + "BostonDynamics/spot/spot_with_arm.usd",
                "b2": _NV + "Unitree/B2/b2.usd", "go1": _NV + "Unitree/Go1/go1.usd", "aliengo": _NV + "Unitree/aliengo/aliengo.usd", "laikago": _NV + "Unitree/laikago/laikago.usd"})
+ROBOTS.update({"jaco2": _NV + "Kinova/Jaco2/J2N6S300/j2n6s300_instanceable.usd", "rs007l": _NV + "Kawasaki/RS007L/rs007l_onrobot_rg2.usd", "kr210": _NV + "Kuka/KR210_L150/kr210_l150.usd",
+               "nex10": _NV + "Yasakaw Motoman/NEX10/NEX10.usd", "limo": _NV + "AgilexRobotics/limo/limo.usd", "festo_cobot": _NV + "Festo/FestoCobot/festo_cobot.usd"})

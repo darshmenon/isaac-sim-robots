@@ -135,7 +135,7 @@ for name in (a.only.split(",") if a.only else list(rl.ROBOTS)):
     if name in LIFT:  # a flying robot hovers above the floor
         xf2 = UsdGeom.Xformable(stage.GetPrimAtPath("/World/robot")); [op.Set(op.Get() + Gf.Vec3d(0, 0, LIFT[name])) for op in xf2.GetOrderedXformOps() if op.GetOpType() == UsdGeom.XformOp.TypeTranslate]; [world.step(render=True) for _ in range(10)]; lo, hi = bounds("/World/robot")
     c = (lo + hi) / 2
-    for tag, az, el in (("front34", 35, 17), ("side", 90, 8)):
+    for tag, az, el in (("front34", 35, 17), ("side", 90, 8), ("front", 0, 10), ("right34", -35, 17), ("high34", 40, 32)):
         d, dirv = solve(c, lo, hi, math.radians(az), math.radians(el)); d0 = d; cc = c.copy()
         for it in range(3):  # refine from what is really in the picture: set the distance for the wanted fill and put the robot at the centre
             m = measure(cc + d * dirv, cc)

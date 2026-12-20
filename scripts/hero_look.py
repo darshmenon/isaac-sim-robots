@@ -5,6 +5,9 @@ import os
 
 
 def apply(world, intensity=750.0, floor_rgb=(0.80, 0.80, 0.78)):
+    try:  # load every texture at full size right away: with streaming on, walls and floors can come out blurry or half loaded in the first frames
+        import carb.settings; _st = carb.settings.get_settings(); _st.set("/rtx-transient/resourcemanager/enableTextureStreaming", False); _st.set("/rtx-transient/resourcemanager/maxMipLevel", 0)
+    except Exception as _e: print("[hero_look] texture streaming setting not applied:", _e, flush=True)
     world.scene.add_default_ground_plane()
     look = os.environ.get("HERO_LOOK", "0")
     if look in ("room", "warehouse", "office", "hospital", "full_warehouse", "shelves", "forklifts", "rivermark"):  # a real indoor environment from NVIDIA's Isaac asset server instead of the plain floor
