@@ -293,11 +293,11 @@ Credits: worlds (Simple Room, Simple Warehouse, warehouse with forklifts, wareho
 | Down to the bin | straight line, cube attached | solved, 100% |
 | Retreat, then back to ready | straight line, joint space | solved |
 
-9 of 9 segments solved in one run. Only the planning is checked so far: the trajectories have not yet been played on a robot in Isaac, and the cube will be carried by script, not by a physical grasp. Straight-line speed is set to a fixed 0.08 m/s because MoveIt gives no timing for those paths. One arm, one scene, one run.
+9 of 9 segments solved in one run. The trajectories were then played on the Franka in Isaac; the cube is carried by script, not by a physical grasp. Straight-line speed is set to a fixed 0.08 m/s because MoveIt gives no timing for those paths. One arm, one scene, one run.
 
 ![Franka placing the cube, trajectory planned by MoveIt 2](docs/franka_moveit_plan.jpg)
 
-A frame from an earlier plan (joint-space moves only, without the post or the attached cube), played on the Franka in Isaac RTX. The collision-aware plan above has not been played yet.
+A frame from the collision-aware plan played on the Franka in Isaac RTX: the cube is carried over the post (yellow) and lowered onto the pad, and the log shows it ending 1 mm from the target. The cube is moved by script while carried, not by a physical grasp. One run, in one room.
 
 ## 4. Problems met and fixes
 
