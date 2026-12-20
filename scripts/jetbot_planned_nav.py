@@ -81,6 +81,8 @@ while app.is_running() and gi < len(goals) and n < args.max_steps:
     if os.environ.get("JETBOT_FIXED_CAM") is None:  # close camera that keeps the Jetbot in view; set JETBOT_FIXED_CAM=1 for the wide fixed view
         import camera_rig
         _eye = (pos[0], pos[1] - 2.6, 2.0); _p, _y = camera_rig.look_at(_eye, (pos[0], pos[1] + 0.4, 0.1))
+        if os.environ.get("JETBOT_TOP"):  # high view straight above the robot so no wall hides it and the planned path dots are visible
+            _eye = (pos[0] + 0.01, pos[1] - 0.6, 3.2); _p, _y = camera_rig.look_at(_eye, (pos[0], pos[1] + 0.5, 0.0))
         cam.set_world_pose(position=np.array(_eye), orientation=euler_angles_to_quat(np.array([0.0, _p, _y]), degrees=True))
     if n % args.every == 0:
         rgb = cam.get_rgb()

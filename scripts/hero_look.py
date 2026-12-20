@@ -26,12 +26,17 @@ def apply(world, intensity=750.0, floor_rgb=(0.80, 0.80, 0.78)):
         except Exception as e:
             print(f"[hero_look] environment not applied: {e}", flush=True)
         return
-    if look not in ("1", "dark", "outdoor"):
+    if look not in ("1", "dark", "outdoor", "studio", "field"):
         return
     if look == "dark":  # the first try (floor 0.10, sky 750) came out light grey: the sky overexposes a dark floor, so lower both
         floor_rgb = (0.05, 0.05, 0.06); intensity = 220.0
     if look == "outdoor":  # first try came out pale mint for the same reason
         floor_rgb = (0.14, 0.28, 0.09); intensity = 420.0
+    hdr = None
+    if look == "studio":  # light matte floor under a photo-studio sky (Poly Haven, CC0) so robots read clearly at small sizes
+        floor_rgb = (0.42, 0.48, 0.56); intensity = 520.0; hdr = os.path.expanduser("~/isaac_demos/scenes/polyhaven_hdris3/brown_photostudio_01_2k.hdr")
+    if look == "field":  # dry ground under a dawn sky (Poly Haven, CC0)
+        floor_rgb = (0.36, 0.30, 0.22); intensity = 900.0; hdr = os.path.expanduser("~/isaac_demos/scenes/polyhaven_hdris3/aarfontein_dawn_2k.hdr")
     try:
         import numpy as np
         import omni.usd
@@ -44,7 +49,7 @@ def apply(world, intensity=750.0, floor_rgb=(0.80, 0.80, 0.78)):
             UsdGeom.Imageable(env).MakeInvisible()
         sky = UsdLux.DomeLight.Define(stage, "/World/HeroSky")
         sky.CreateIntensityAttr(float(intensity))
-        sky.CreateTextureFileAttr(get_assets_root_path() + "/Isaac/Materials/Textures/Skies/PolyHaven/kloofendal_43d_clear_puresky_4k.hdr")
+        sky.CreateTextureFileAttr(hdr if hdr and os.path.exists(hdr) else get_assets_root_path() + "/Isaac/Materials/Textures/Skies/PolyHaven/kloofendal_43d_clear_puresky_4k.hdr")
         world.scene.add(VisualCuboid(prim_path="/World/HeroFloor", name="hero_floor", position=np.array([0.0, 0.0, -0.006]),
                                      scale=np.array([60.0, 60.0, 0.01]), color=np.array(floor_rgb)))
         print("[hero_look] sky + floor applied", flush=True)

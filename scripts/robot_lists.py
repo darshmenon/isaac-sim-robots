@@ -16,3 +16,11 @@ ROBOTS = {  # name: usd file
 for _d in sorted(glob.glob(S + "/usd_menagerie/*/")):  # robots converted from MuJoCo Menagerie
     _f = sorted(glob.glob(_d + "*.usda"))
     if _f: ROBOTS["mj_" + os.path.basename(_d.rstrip("/"))] = _f[0]
+
+# more humanoids and drones, loaded from NVIDIA's Isaac asset server by URL (NVIDIA asset terms, credit NVIDIA Isaac Sim, not republished)
+_NV = "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/4.5/Isaac/Robots/"
+ROBOTS.update({"neo": _NV + "1X/Neo/Neo.usd", "digit": _NV + "Agility/Digit/digit_v4.usd", "gr1": _NV + "FourierIntelligence/GR-1/GR1_T2.usd", "star1": _NV + "RobotEra/STAR1/star1.usd",
+               "phoenix": _NV + "SanctuaryAI/Phoenix/phoenix.usd", "tienkung": _NV + "XHumanoid/Tien%20Kung/tienkung.usd", "px5": _NV + "XiaoPeng/PX5/px5.usd", "h1_hand": _NV + "Unitree/H1/h1_with_hand.usd",
+               "g1_hand": _NV + "Unitree/G1/G1_with_hand/g1_29dof_with_hand_rev_1_0.usd", "quadcopter": _NV + "Quadcopter/quadcopter.usd", "ingenuity": _NV + "Ingenuity/ingenuity.usd"})
+ROBOTS.update({"anymal_b": _NV + "ANYbotics/anymal_b/anymal.usd", "anymal_c": _NV + "ANYbotics/anymal_c.usd", "anymal_d": _NV + "ANYbotics/anymal_d/anymal.usd", "spot_arm": _NV + "BostonDynamics/spot/spot_with_arm.usd",
+               "b2": _NV + "Unitree/B2/b2.usd", "go1": _NV + "Unitree/Go1/go1.usd", "aliengo": _NV + "Unitree/aliengo/aliengo.usd", "laikago": _NV + "Unitree/laikago/laikago.usd"})
