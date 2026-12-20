@@ -94,6 +94,20 @@ One Isaac job needs about 7 GB of RAM, and the first camera run compiles shaders
 
 ## 2. Run a demo
 
+### Launch with one command
+
+`launch_isaac.sh` runs any script in `scripts/` with the Isaac Sim python, accepts the licence prompt, caps memory at 6.5 GB and refuses to start when less than 5 GB of disk is free.
+
+```bash
+. env/bin/activate                                   # the venv from section 1
+./launch_isaac.sh ur10_pick_place.py --out out       # one demo
+HERO_LOOK=warehouse ./launch_isaac.sh robot_lineup.py --out out/lineup
+ROS=1 ./launch_isaac.sh SCRIPT.py                   # sets up ROS 2 Humble and the ROS 2 bridge; the ROS demos live in isaac-arms and isaac-navigation
+```
+
+The first start compiles shaders and can take several minutes. If a window opens or a script waits for input, check that `OMNI_KIT_ACCEPT_EULA=YES` is set. Run one Isaac job at a time.
+
+
 All scripts run without a window from `scripts/` with the Isaac Sim python, one at a time (see section 1).
 
 **Scripted scenes** (no learning; MP4 and GIF are written to `--out`)
