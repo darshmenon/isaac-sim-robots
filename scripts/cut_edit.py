@@ -13,5 +13,5 @@ for i in range(1, len(cuts)):
     off += float(cuts[i - 1][2]); nxt = f"x{i}"
     flt.append(f"[{cur}][v{i}]xfade=transition=fade:duration={a.fade}:offset={off:.3f}[{nxt}]"); cur = nxt
 if a.slow != 1.0: flt.append(f"[{cur}]setpts={a.slow}*PTS[vs]"); cur = "vs"
-cmd = ["ffmpeg", "-y", "-loglevel", "error", *inp, "-filter_complex", ";".join(flt), "-map", f"[{cur}]", "-an", "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "34", "-row-mt", "1", a.out]
+cmd = ["ffmpeg", "-y", "-loglevel", "error", *inp, "-filter_complex", ";".join(flt), "-map", f"[{cur}]", "-an", "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "40", "-row-mt", "1", a.out]
 r = subprocess.run(cmd); sys.exit(r.returncode)

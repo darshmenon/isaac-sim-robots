@@ -55,7 +55,7 @@ world.scene.add(VisualCuboid(prim_path="/World/bin_pad", name="bin_pad", positio
 if V2:  # the post the planner had to avoid (MoveIt frame: robot base; post box 0.08 x 0.08 x 0.35 at (-0.10, 0.45, 0.17))
     bp = franka.get_world_pose()[0]; world.scene.add(VisualCuboid(prim_path="/World/post", name="post", position=np.array([bp[0] - 0.10, bp[1] + 0.45, bp[2] + 0.17]), scale=np.array([0.08, 0.08, 0.35]), color=np.array([0.85, 0.55, 0.1])))
 franka.set_joint_positions(np.array(READY + [0.04, 0.04])); [world.step(render=True) for _ in range(40)]; hold(READY, 0.04)
-n = 0; wrote = 0; carrying = False; grip = 0.04; sm_eye = None; sm_tgt = None; OFFSET = np.array([0.55, -0.5, 0.28]); cur = READY
+released = False; n = 0; wrote = 0; carrying = False; grip = 0.04; sm_eye = None; sm_tgt = None; OFFSET = np.array([0.55, -0.5, 0.28]); cur = READY
 def play(seg, grip_from, grip_to, extra=0):
     global n, wrote, sm_eye, sm_tgt, cur
     pts = seg["points"]; T = pts[-1]["t"]; steps = max(1, int(T * 60)) + extra
@@ -65,7 +65,8 @@ def play(seg, grip_from, grip_to, extra=0):
         g = grip_from + (grip_to - grip_from) * (k / max(1, steps - 1)); hold(q, g); world.step(render=True)
         ee = tcp()
         if carrying: cube.set_world_pose(position=ee)
-        focus = 0.5 * ee + 0.5 * cube.get_world_pose()[0] + np.array([0.0, 0.0, 0.06]); sm_eye = focus + OFFSET if sm_eye is None else 0.96 * sm_eye + 0.04 * (focus + OFFSET); sm_tgt = focus if sm_tgt is None else 0.96 * sm_tgt + 0.04 * focus
+        elif not released: cube.set_world_pose(position=cube_pos); cube.set_linear_velocity(np.zeros(3)); cube.set_angular_velocity(np.zeros(3))  # stays on its spot until grasped
+        focus = (0.5 * ee + 0.5 * cube.get_world_pose()[0] if carrying or released else ee) + np.array([0.0, 0.0, 0.06]); sm_eye = focus + OFFSET if sm_eye is None else 0.96 * sm_eye + 0.04 * (focus + OFFSET); sm_tgt = focus if sm_tgt is None else 0.96 * sm_tgt + 0.04 * focus
         aim(RIG["close"], sm_eye, sm_tgt)
         if n % args.every == 0:
             for kk, c in RIG.items():
@@ -79,18 +80,18 @@ def pause(frames, grip_from, grip_to):  # hold the arm still while the gripper o
 for seg in PLAN:
     if seg.get("type") == "event":  # MoveIt attach / detach of the cube in its planning scene
         if seg["goal"] == "attach_cube": pause(40, 0.04, 0.026); grip = 0.026; carrying = True
-        else: carrying = False; pause(40, 0.026, 0.04); grip = 0.04
+        else: carrying = False; released = True; pause(40, 0.026, 0.04); grip = 0.04
         print("replayed", seg["goal"], "step", n, flush=True); continue
     play(seg, grip, grip)
     if seg["goal"] == "grasp": pause(40, 0.04, 0.026); grip = 0.026; carrying = True
-    if seg["goal"] == "release": carrying = False; pause(40, 0.026, 0.04); grip = 0.04
+    if seg["goal"] == "release": carrying = False; released = True; pause(40, 0.026, 0.04); grip = 0.04
     print("replayed", seg["goal"], "step", n, flush=True)
 obs = {cube_name: {"position": cube.get_world_pose()[0], "target_position": bin_pos}}
 cp = obs[cube_name]["position"]; tp = obs[cube_name]["target_position"]
 print("cube final", np.round(cp, 3), "target", np.round(tp, 3), "error m", round(float(np.linalg.norm(cp[:2] - tp[:2])), 4), flush=True)
 fps = max(1, int(60 / args.every)); dur = wrote / fps
 for k in RIG:
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(fps), "-i", os.path.join(fdir, k, "f_%05d.png"), "-an", "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "34", "-row-mt", "1", os.path.join(args.out, f"franka_moveit_{k}.webm")])
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(fps), "-i", os.path.join(fdir, k, "f_%05d.png"), "-an", "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "40", "-row-mt", "1", os.path.join(args.out, f"franka_moveit_{k}.webm")])
 d3 = dur / 3.0  # edited cut: wide -> follow close -> side, same motion in all three, so the cuts are continuous
 subprocess.run(["python3", os.path.join(os.path.dirname(os.path.abspath(__file__)), "cut_edit.py"), os.path.join(args.out, "franka_moveit_cut.webm"), "--cut", f"{args.out}/franka_moveit_wide.webm:0:{d3:.2f}", "--cut", f"{args.out}/franka_moveit_close.webm:{d3:.2f}:{d3:.2f}", "--cut", f"{args.out}/franka_moveit_side.webm:{2*d3:.2f}:{d3:.2f}"])
 import shutil; shutil.rmtree(fdir, ignore_errors=True)
